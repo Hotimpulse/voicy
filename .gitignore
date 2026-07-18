@@ -1,0 +1,7 @@
+node_modules/
+out/
+release/
+release-*/
+release-local/
+.venv-f5/
+__pycache__/
