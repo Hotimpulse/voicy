@@ -35,7 +35,7 @@ TanStack Query owns server-like IPC data (projects and credentials), while Zusta
 ## Next implementation slices
 
 1. Replace the simple flat-background remover with a bundled local `rembg`/BiRefNet worker, with GPU detection and a transparent-PNG validation pass.
-2. Add native font discovery for Windows and macOS, plus Google-font URL download/cache and a font-picker preview. Montserrat remains the default.
+2. Add native font discovery for Windows, plus Google-font URL download/cache and a font-picker preview. Montserrat remains the default.
 3. Add canvas resize/rotation handles, layer ordering, visibility toggles, undo/redo, snapping, and template JSON files with preview assets.
 4. Add OpenAI-backed title generation as an optional provider alongside the current local and LM Studio generators, with model choice and explicit per-generation cost/status messaging.
 5. Move image data out of SQLite rows into an app-data asset directory; retain SQLite metadata and use content hashes to de-duplicate assets.

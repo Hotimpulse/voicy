@@ -124,8 +124,7 @@ export class UpdateService {
         message: `Installing Voicy ${latest.latestVersion}…`,
       });
       this.prepareForUpdate();
-      // NSIS replaces the Windows installation; Squirrel.Mac applies the
-      // staged update when the app restarts. Both platforms relaunch here.
+      // NSIS replaces the Windows installation and relaunches the app.
       autoUpdater.quitAndInstall(true, true);
       return this.status;
     } catch (error) {

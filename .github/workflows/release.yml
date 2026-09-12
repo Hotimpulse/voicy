@@ -10,18 +10,8 @@ permissions:
 
 jobs:
   build:
-    name: Build ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Windows
-            os: windows-latest
-            command: npm run dist:win:release
-          - name: macOS
-            os: macos-latest
-            command: npm run dist:mac:release
+    name: Build Windows installer
+    runs-on: windows-latest
     steps:
       - name: Check out release tag
         uses: actions/checkout@v4
@@ -43,41 +33,15 @@ jobs:
           "import fs from 'node:fs'; const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
           if (process.env.RELEASE_TAG !== 'v' + version) throw new Error('Tag must be v' + version + ', got ' + process.env.RELEASE_TAG);"
 
-      - name: Require macOS signing and notarization credentials
-        if: matrix.name == 'macOS'
-        shell: bash
-        env:
-          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          missing=()
-          [[ -z "$MAC_CSC_LINK" ]] && missing+=(MAC_CSC_LINK)
-          [[ -z "$MAC_CSC_KEY_PASSWORD" ]] && missing+=(MAC_CSC_KEY_PASSWORD)
-          [[ -z "$APPLE_ID" ]] && missing+=(APPLE_ID)
-          [[ -z "$APPLE_APP_SPECIFIC_PASSWORD" ]] && missing+=(APPLE_APP_SPECIFIC_PASSWORD)
-          [[ -z "$APPLE_TEAM_ID" ]] && missing+=(APPLE_TEAM_ID)
-          if (( ${#missing[@]} )); then
-            echo "Missing macOS release secret(s): ${missing[*]}"
-            exit 1
-          fi
-
-      - name: Build installer artifacts
+      - name: Build Windows installer artifacts
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          CSC_LINK: ${{ matrix.name == 'macOS' && secrets.MAC_CSC_LINK || '' }}
-          CSC_KEY_PASSWORD: ${{ matrix.name == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
-          APPLE_ID: ${{ matrix.name == 'macOS' && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.name == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ matrix.name == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
-        run: ${{ matrix.command }}
+        run: npm run dist:win:release
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: voicy-${{ matrix.name }}
+          name: voicy-windows
           path: release/*
           if-no-files-found: error
 
@@ -86,11 +50,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Download platform artifacts
+      - name: Download Windows artifacts
         uses: actions/download-artifact@v4
         with:
+          name: voicy-windows
           path: release-assets
-          merge-multiple: true
 
       - name: Create or update GitHub Release
         env:
@@ -108,10 +72,10 @@ jobs:
           fi
 
           mapfile -t assets < <(find release-assets -maxdepth 1 -type f \( \
-            -name '*.exe' -o -name '*.dmg' -o -name '*.zip' -o -name 'latest.yml' -o -name 'latest-mac.yml' -o -name '*.blockmap' \
+            -name '*.exe' -o -name 'latest.yml' -o -name '*.blockmap' \
           \) -print)
           if (( ${#assets[@]} == 0 )); then
-            echo 'No release assets were produced.'
+            echo 'No Windows release assets were produced.'
             exit 1
           fi
           gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber

@@ -1,6 +1,6 @@
 {
   "name": "voicy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight Windows voice dictation with local whisper.cpp transcription.",
   "author": "Voicy",
   "private": true,
@@ -17,8 +17,7 @@
     "test": "vitest run",
     "build": "tsc --noEmit && electron-vite build",
     "dist:win": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never --config.directories.output=release-local",
-    "dist:win:release": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never",
-    "dist:mac:release": "npm run build && electron-builder --mac dmg zip --universal --publish=never"
+    "dist:win:release": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.4",
@@ -85,20 +84,6 @@
       ],
       "signAndEditExecutable": false,
       "artifactName": "${productName}-${version}-Setup.${ext}"
-    },
-    "mac": {
-      "target": [
-        "dmg",
-        "zip"
-      ],
-      "category": "public.app-category.utilities",
-      "hardenedRuntime": true,
-      "gatekeeperAssess": false,
-      "extendInfo": {
-        "NSMicrophoneUsageDescription": "Voicy uses the microphone to transcribe dictation.",
-        "NSScreenCaptureUsageDescription": "Voicy uses screen capture when desktop audio is enabled."
-      },
-      "artifactName": "${productName}-${version}-mac.${ext}"
     },
     "nsis": {
       "oneClick": false,
