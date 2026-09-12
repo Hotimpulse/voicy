@@ -20,11 +20,11 @@ const NAMED_KEY_CODES: Readonly<Record<string, number>> = {
   UP: 0x26,
   DOWN: 0x28,
   LEFT: 0x25,
-  RIGHT: 0x27
+  RIGHT: 0x27,
 };
 
 export function parseAccelerator(accelerator: string): number[] | undefined {
-  const parts = accelerator.split("+").map((part) => part.trim().toUpperCase());
+  const parts = accelerator.split('+').map((part) => part.trim().toUpperCase());
   if (!parts.length || parts.some((part) => !part)) return undefined;
 
   const codes: number[] = [];

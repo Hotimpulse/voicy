@@ -1,0 +1,203 @@
+@use '../../../app/variables' as *;
+
+.workspace {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgba(207, 216, 255, 0.11);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #111a31;
+}
+.toolbar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9faac5;
+  font-size: 12px;
+}
+.toolbar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom {
+  margin-left: auto;
+}
+.checkerboard {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 3vw, 40px);
+  background-color: #10182d;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%);
+  background-size: 16px 16px;
+}
+.stage {
+  position: relative;
+  width: min(100%, 1040px);
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(125deg, #13254b 0%, #3d1c54 57%, #ed6b56 100%);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.33);
+  touch-action: none;
+}
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  background:
+    radial-gradient(circle at 80% 37%, rgba(255, 219, 125, 0.8), transparent 19%),
+    linear-gradient(174deg, transparent 58%, rgba(4, 10, 24, 0.87) 59%),
+    linear-gradient(130deg, #153363, #55275b 58%, #dc6551);
+}
+.layer {
+  position: absolute;
+  user-select: none;
+  cursor: grab;
+}
+.layer:active {
+  cursor: grabbing;
+}
+.layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.text {
+  display: grid;
+  align-content: center;
+  white-space: pre-line;
+  font-family: Montserrat, Impact, sans-serif;
+  font-size: clamp(20px, 4vw, 72px);
+  font-weight: 950;
+  line-height: 0.83;
+  letter-spacing: -0.05em;
+  text-shadow:
+    4px 4px 0 #0b1020,
+    0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  font-size: clamp(54px, 9vw, 150px);
+  font-family: Arial, sans-serif;
+  font-weight: 900;
+  text-shadow:
+    3px 3px 0 #fff,
+    0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.stage:focus {
+  outline: 0;
+}
+.backgroundImage {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.groupControls {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid #e069ff;
+  outline-offset: 4px;
+}
+.scaleHandle,
+.rotateHandle {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  background: #a860ec;
+}
+.scaleHandle {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  padding: 0;
+  cursor: nwse-resize;
+}
+.topLeft {
+  top: -7px;
+  left: -7px;
+}
+.topRight {
+  top: -7px;
+  right: -7px;
+  cursor: nesw-resize;
+}
+.bottomLeft {
+  bottom: -7px;
+  left: -7px;
+  cursor: nesw-resize;
+}
+.bottomRight {
+  right: -7px;
+  bottom: -7px;
+}
+.rotateHandle {
+  top: -37px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  padding: 0;
+  color: #fff;
+  cursor: grab;
+  font-size: 16px;
+  line-height: 1;
+}
+.rotateHandle::after {
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  width: 2px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: #d8b2ff;
+  content: '';
+}
+.rotateHandle:active {
+  cursor: grabbing;
+}
+.contextMenu {
+  position: absolute;
+  z-index: 299;
+  display: grid;
+  min-width: 146px;
+  overflow: hidden;
+  border: 1px solid rgba(209, 173, 255, 0.7);
+  border-radius: 7px;
+  padding: 4px;
+  background: #17132b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.contextMenu button {
+  min-height: $button-height-compact;
+  border: 0;
+  border-radius: $button-radius;
+  padding: 0 $button-padding-inline-compact;
+  color: #e8e4f8;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  font-size: $button-font-size;
+  font-weight: $button-font-weight;
+}
+.contextMenu button:hover {
+  background: #43326a;
+}

@@ -1,4 +1,4 @@
-import type { VoicyApi } from "../../preload/index";
+import type { VoicyApi } from '../../preload/index';
 
 declare global {
   interface Window {

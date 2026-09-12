@@ -1,7 +1,7 @@
-import { EventEmitter } from "node:events";
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { createInterface } from "node:readline";
-import { parseAccelerator } from "../../shared/accelerators";
+import { EventEmitter } from 'node:events';
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { parseAccelerator } from '../../shared/accelerators';
 
 export class HotkeyHoldMonitor extends EventEmitter {
   private process?: ChildProcessWithoutNullStreams;
@@ -13,20 +13,22 @@ export class HotkeyHoldMonitor extends EventEmitter {
   start(): void {
     const codes = parseAccelerator(this.accelerator);
     if (!codes?.length) {
-      this.emit("error", new Error(`Unsupported push-to-talk hotkey: ${this.accelerator}`));
+      this.emit('error', new Error(`Unsupported push-to-talk hotkey: ${this.accelerator}`));
       return;
     }
 
     const script = buildPollingScript(codes);
-    this.process = spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script], { windowsHide: true });
-    createInterface({ input: this.process.stdout }).on("line", (line) => {
-      if (line === "down") this.emit("down");
-      if (line === "up") this.emit("up");
+    this.process = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+      windowsHide: true,
+    });
+    createInterface({ input: this.process.stdout }).on('line', (line) => {
+      if (line === 'down') this.emit('down');
+      if (line === 'up') this.emit('up');
     });
     this.process.stderr.resume();
-    this.process.on("error", (error) => this.emit("error", error));
-    this.process.on("exit", (code) => {
-      if (this.process) this.emit("error", new Error(`Push-to-talk monitor exited with code ${code ?? "unknown"}`));
+    this.process.on('error', (error) => this.emit('error', error));
+    this.process.on('exit', (code) => {
+      if (this.process) this.emit('error', new Error(`Push-to-talk monitor exited with code ${code ?? 'unknown'}`));
     });
   }
 
@@ -37,7 +39,7 @@ export class HotkeyHoldMonitor extends EventEmitter {
 }
 
 function buildPollingScript(codes: number[]): string {
-  const array = codes.join(",");
+  const array = codes.join(',');
   return `
 Add-Type @"
 using System;

@@ -1,0 +1,155 @@
+@use '../../../app/variables' as *;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 8, 18, 0.72);
+  backdrop-filter: blur(7px);
+}
+.modal {
+  width: min(510px, 100%);
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  color: #f7f8ff;
+  background: #151d36;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+}
+.modal header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modal h2 {
+  margin: 3px 0 0;
+  font-size: 22px;
+}
+.modal header button {
+  display: grid;
+  place-items: center;
+  width: $button-height-compact;
+  min-width: $button-height-compact;
+  min-height: $button-height-compact;
+  height: $button-height-compact;
+  border: 0;
+  border-radius: $button-radius;
+  color: #cdd5ec;
+  background: #232d4d;
+  cursor: pointer;
+}
+.eyebrow {
+  color: #d96cff;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.modal p {
+  color: #aeb9d2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dropzone {
+  min-height: 146px;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  margin: 18px 0;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px dashed #8064ba;
+  border-radius: 11px;
+  color: #d6c1ff;
+  text-align: center;
+  background: #121a31;
+  cursor: pointer;
+}
+.dropzone input {
+  display: none;
+}
+.dropzone img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+.dropzone span {
+  font-size: 13px;
+  font-weight: 750;
+}
+.keyRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  color: #c4a5ff;
+  background: #10182d;
+}
+.keyRow input {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #eff2ff;
+  background: transparent;
+}
+.keyRow button {
+  min-height: $button-height-compact;
+  border: 0;
+  border-radius: $button-radius;
+  padding: 0 $button-padding-inline-compact;
+  color: #fff;
+  background: #7e50d8;
+  font-size: $button-font-size;
+  font-weight: $button-font-weight;
+  cursor: pointer;
+}
+.keyRow button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.status {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #aeb9d2;
+  font-size: 12px;
+}
+.status svg {
+  color: #86e8b5;
+}
+.generate {
+  width: 100%;
+  min-height: $button-height;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $button-gap;
+  border: 0;
+  border-radius: $button-radius;
+  padding: 0 $button-padding-inline;
+  color: #fff;
+  background: linear-gradient(105deg, #ff6955, #a65afa);
+  font-size: $button-font-size;
+  font-weight: $button-font-weight;
+  cursor: pointer;
+}
+.generate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

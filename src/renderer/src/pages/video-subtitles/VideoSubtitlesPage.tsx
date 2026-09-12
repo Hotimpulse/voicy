@@ -1,16 +1,16 @@
-import { Captions, Check, FileText, FolderOpen, RefreshCw, Scissors, Video } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { AppConfig, VideoSubtitleProgress, VideoSubtitleResult } from "../../../../shared/types";
-import { AppTopBar } from "../../widgets/app/AppTopBar";
+import { Captions, Check, FileText, FolderOpen, RefreshCw, Scissors, Video } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import type { AppConfig, VideoSubtitleProgress, VideoSubtitleResult } from '../../../../shared/types';
+import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function VideoSubtitlesPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
-  const [videoPath, setVideoPath] = useState("");
+  const [videoPath, setVideoPath] = useState('');
   const [progress, setProgress] = useState<VideoSubtitleProgress | null>(null);
   const [result, setResult] = useState<VideoSubtitleResult | null>(null);
-  const [message, setMessage] = useState("Ready");
-  const busy = progress?.stage === "extracting" || progress?.stage === "transcribing" || progress?.stage === "writing";
-  const generateDisabledReason = !videoPath ? "Choose a source video before generating subtitle files." : "";
+  const [message, setMessage] = useState('Ready');
+  const busy = progress?.stage === 'extracting' || progress?.stage === 'transcribing' || progress?.stage === 'writing';
+  const generateDisabledReason = !videoPath ? 'Choose a source video before generating subtitle files.' : '';
 
   useEffect(() => {
     if (!window.voicy) return undefined;
@@ -24,7 +24,7 @@ export function VideoSubtitlesPage(): JSX.Element {
 
   const updateConfig = async (next: AppConfig): Promise<void> => {
     setConfig(next);
-    setConfig(await window.voicy.patchConfig({ key: "videoSubtitles", value: next.videoSubtitles }));
+    setConfig(await window.voicy.patchConfig({ key: 'videoSubtitles', value: next.videoSubtitles }));
   };
 
   const pickVideo = async (): Promise<void> => {
@@ -32,7 +32,7 @@ export function VideoSubtitlesPage(): JSX.Element {
     if (path) {
       setVideoPath(path);
       setResult(null);
-      setMessage("Video selected");
+      setMessage('Video selected');
     }
   };
 
@@ -48,21 +48,27 @@ export function VideoSubtitlesPage(): JSX.Element {
     if (path) await updateConfig({ ...config, videoSubtitles: { ...config.videoSubtitles, ffmpegPath: path } });
   };
 
+  const openOutputFolder = async (): Promise<void> => {
+    const outputFolder = config?.videoSubtitles.outputDirectory.trim();
+    if (outputFolder) await window.voicy.openFolder(outputFolder);
+    else if (videoPath) await window.voicy.showInFolder(videoPath);
+  };
+
   const generate = async (): Promise<void> => {
     if (!config || !videoPath || busy) return;
     setResult(null);
-    setProgress({ stage: "extracting", percent: 2, message: "Preparing video" });
-    setMessage("Preparing video");
+    setProgress({ stage: 'extracting', percent: 2, message: 'Preparing video' });
+    setMessage('Preparing video');
     try {
       const nextResult = await window.voicy.generateVideoSubtitles(videoPath, {
         outputDirectory: config.videoSubtitles.outputDirectory,
         chunkMinutes: config.videoSubtitles.chunkMinutes,
-        maxSubtitleChars: config.videoSubtitles.maxSubtitleChars
+        maxSubtitleChars: config.videoSubtitles.maxSubtitleChars,
       });
       setResult(nextResult);
-      setMessage("Subtitle files created");
+      setMessage('Subtitle files created');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Subtitle generation failed");
+      setMessage(error instanceof Error ? error.message : 'Subtitle generation failed');
     }
   };
 
@@ -100,7 +106,7 @@ export function VideoSubtitlesPage(): JSX.Element {
             </div>
             <div className="path-box">
               <span>Selected file</span>
-              <code>{videoPath || "No video selected"}</code>
+              <code>{videoPath || 'No video selected'}</code>
             </div>
             <button className="primary-button" type="button" onClick={() => void pickVideo()} disabled={busy}>
               <FolderOpen size={17} />
@@ -125,8 +131,8 @@ export function VideoSubtitlesPage(): JSX.Element {
                     ...config,
                     videoSubtitles: {
                       ...config.videoSubtitles,
-                      chunkMinutes: Math.max(1, Math.min(120, Number(event.target.value) || 1))
-                    }
+                      chunkMinutes: Math.max(1, Math.min(120, Number(event.target.value) || 1)),
+                    },
                   })
                 }
               />
@@ -143,8 +149,8 @@ export function VideoSubtitlesPage(): JSX.Element {
                     ...config,
                     videoSubtitles: {
                       ...config.videoSubtitles,
-                      maxSubtitleChars: Math.max(16, Math.min(80, Number(event.target.value) || 42))
-                    }
+                      maxSubtitleChars: Math.max(16, Math.min(80, Number(event.target.value) || 42)),
+                    },
                   })
                 }
               />
@@ -154,9 +160,19 @@ export function VideoSubtitlesPage(): JSX.Element {
               <div className="inline-field">
                 <input
                   value={config.videoSubtitles.ffmpegPath}
-                  onChange={(event) => void updateConfig({ ...config, videoSubtitles: { ...config.videoSubtitles, ffmpegPath: event.target.value } })}
+                  onChange={(event) =>
+                    void updateConfig({
+                      ...config,
+                      videoSubtitles: { ...config.videoSubtitles, ffmpegPath: event.target.value },
+                    })
+                  }
                 />
-                <button type="button" className="icon-button" onClick={() => void pickFfmpeg()} title="Choose ffmpeg.exe">
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => void pickFfmpeg()}
+                  title="Choose ffmpeg.exe"
+                >
                   <FolderOpen size={17} />
                 </button>
               </div>
@@ -167,17 +183,44 @@ export function VideoSubtitlesPage(): JSX.Element {
                 <input
                   value={config.videoSubtitles.outputDirectory}
                   placeholder="Same folder as the video"
-                  onChange={(event) => void updateConfig({ ...config, videoSubtitles: { ...config.videoSubtitles, outputDirectory: event.target.value } })}
+                  onChange={(event) =>
+                    void updateConfig({
+                      ...config,
+                      videoSubtitles: { ...config.videoSubtitles, outputDirectory: event.target.value },
+                    })
+                  }
                 />
-                <button type="button" className="icon-button" onClick={() => void pickOutputFolder()} title="Choose output folder">
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => void pickOutputFolder()}
+                  title="Choose output folder"
+                >
                   <FolderOpen size={17} />
                 </button>
               </div>
             </label>
-            <div className={`action-tooltip ${generateDisabledReason ? "has-tooltip" : ""}`} data-tooltip={generateDisabledReason}>
-              <button className="primary-button" type="button" onClick={() => void generate()} disabled={!videoPath || busy}>
+            <button
+              className="secondary-button compact-button"
+              type="button"
+              onClick={() => void openOutputFolder()}
+              disabled={!config.videoSubtitles.outputDirectory.trim() && !videoPath}
+            >
+              <FolderOpen size={17} />
+              <span>Open output folder</span>
+            </button>
+            <div
+              className={`action-tooltip ${generateDisabledReason ? 'has-tooltip' : ''}`}
+              data-tooltip={generateDisabledReason}
+            >
+              <button
+                className="primary-button"
+                type="button"
+                onClick={() => void generate()}
+                disabled={!videoPath || busy}
+              >
                 {busy ? <RefreshCw size={17} /> : <Captions size={17} />}
-                <span>{busy ? "Generating subtitles" : "Generate subtitle files"}</span>
+                <span>{busy ? 'Generating subtitles' : 'Generate subtitle files'}</span>
               </button>
             </div>
           </section>
@@ -198,7 +241,9 @@ export function VideoSubtitlesPage(): JSX.Element {
             </div>
             {progress?.totalChunks ? (
               <div className="model-meta">
-                <span>{progress.currentChunk ?? 0} of {progress.totalChunks} chunks</span>
+                <span>
+                  {progress.currentChunk ?? 0} of {progress.totalChunks} chunks
+                </span>
                 <span>{progress.stage}</span>
               </div>
             ) : null}
@@ -209,7 +254,11 @@ export function VideoSubtitlesPage(): JSX.Element {
               <div className="path-box">
                 <span>SRT</span>
                 <code>{result.srtPath}</code>
-                <button className="secondary-button compact-button" type="button" onClick={() => void window.voicy.revealGeneratedSubtitle(result.srtPath)}>
+                <button
+                  className="secondary-button compact-button"
+                  type="button"
+                  onClick={() => void window.voicy.revealGeneratedSubtitle(result.srtPath)}
+                >
                   <FolderOpen size={17} />
                   <span>Reveal SRT</span>
                 </button>
@@ -217,7 +266,11 @@ export function VideoSubtitlesPage(): JSX.Element {
               <div className="path-box">
                 <span>Timestamped text</span>
                 <code>{result.txtPath}</code>
-                <button className="secondary-button compact-button" type="button" onClick={() => void window.voicy.revealGeneratedSubtitle(result.txtPath)}>
+                <button
+                  className="secondary-button compact-button"
+                  type="button"
+                  onClick={() => void window.voicy.revealGeneratedSubtitle(result.txtPath)}
+                >
                   <FolderOpen size={17} />
                   <span>Reveal TXT</span>
                 </button>

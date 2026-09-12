@@ -5,3 +5,16 @@ release-*/
 release-local/
 .venv-f5/
 __pycache__/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Keep companion projects and unrelated local code outside this repository
+external/
+.agents

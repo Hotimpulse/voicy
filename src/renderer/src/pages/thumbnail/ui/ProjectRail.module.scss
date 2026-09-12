@@ -1,0 +1,108 @@
+@use '../../../app/variables' as *;
+
+.rail {
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid rgba(207, 216, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(16, 26, 54, 0.88);
+}
+.newProject {
+  width: 100%;
+  min-height: $button-height;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $button-gap;
+  border: 0;
+  border-radius: $button-radius;
+  padding: 0 $button-padding-inline;
+  color: #fff;
+  background: linear-gradient(105deg, #ff6955, #a65afa);
+  font-size: $button-font-size;
+  font-weight: $button-font-weight;
+  cursor: pointer;
+}
+.caption {
+  margin: 18px 4px 10px;
+  color: #96a1bd;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.projectList {
+  display: grid;
+  gap: 9px;
+  max-height: calc(100vh - 190px);
+  overflow: auto;
+  padding: 1px;
+}
+.project {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #eaf0ff;
+  text-align: left;
+  background: #151d36;
+  cursor: pointer;
+}
+.project:hover,
+.active {
+  border-color: #c859f9;
+  background: #1b2444;
+}
+.preview {
+  min-height: 76px;
+  display: grid;
+  align-items: end;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ff6d59, #321d5b 57%, #16294f);
+}
+.preview[data-swatch='1'] {
+  background: linear-gradient(135deg, #159487, #17265f 60%, #c55480);
+}
+.preview[data-swatch='2'] {
+  background: linear-gradient(135deg, #d0a243, #48234b 60%, #161c3f);
+}
+.preview[data-swatch='3'] {
+  background: linear-gradient(135deg, #b13e78, #21395e 60%, #0c162e);
+}
+.preview strong {
+  max-width: 120px;
+  color: white;
+  font-size: 16px;
+  font-weight: 950;
+  line-height: 0.88;
+  text-shadow: 2px 2px 0 #111827;
+}
+.projectName {
+  max-width: 158px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+}
+.meta {
+  color: #8e9ab7;
+  font-size: 11px;
+}
+.delete {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: $button-height-compact;
+  min-width: $button-height-compact;
+  height: $button-height-compact;
+  border-radius: $button-radius;
+  color: #ffaaa3;
+  background: rgba(0, 0, 0, 0.2);
+}

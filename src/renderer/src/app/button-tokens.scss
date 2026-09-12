@@ -1,0 +1,18 @@
+@use './variables' as *;
+
+:root {
+  --voicy-button-height: #{$button-height};
+  --voicy-button-height-compact: #{$button-height-compact};
+  --voicy-button-icon-size: #{$button-icon-size};
+  --voicy-button-radius: #{$button-radius};
+  --voicy-button-gap: #{$button-gap};
+  --voicy-button-padding-inline: #{$button-padding-inline};
+  --voicy-button-padding-inline-compact: #{$button-padding-inline-compact};
+  --voicy-button-font-size: #{$button-font-size};
+  --voicy-button-font-weight: #{$button-font-weight};
+  --voicy-button-primary-foreground: #{$button-primary-foreground};
+  --voicy-button-primary-background: #{$button-primary-background};
+  --voicy-button-secondary-foreground: #{$button-secondary-foreground};
+  --voicy-button-secondary-background: #{$button-secondary-background};
+  --voicy-button-focus-ring: #{$button-focus-ring};
+}

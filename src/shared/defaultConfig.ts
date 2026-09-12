@@ -1,66 +1,69 @@
-import type { AppConfig } from "./types";
+import type { AppConfig } from './types';
 
 export const defaultConfig: AppConfig = {
-  schemaVersion: 11,
-  activationMode: "toggle",
-  hotkey: "CommandOrControl+Shift+Space",
+  schemaVersion: 13,
+  activationMode: 'toggle',
+  hotkey: 'CommandOrControl+Shift+Space',
   summaries: {
-    lmStudioBaseUrl: "http://localhost:1234/v1",
-    model: ""
+    lmStudioBaseUrl: 'http://localhost:1234/v1',
+    model: '',
   },
   output: {
-    mode: "transcribe"
+    mode: 'transcribe',
   },
   local: {
-    modelId: "medium",
-    whisperExecutablePath: "",
-    language: "auto",
+    modelId: 'medium',
+    liveModelId: 'base',
+    streamingEnabled: true,
+    accurateFinalPass: true,
+    partialIntervalMs: 450,
+    whisperExecutablePath: '',
+    language: 'auto',
     threads: 8,
     useGpu: true,
-    flashAttention: true
+    flashAttention: true,
   },
   videoSubtitles: {
-    ffmpegPath: "ffmpeg",
-    outputDirectory: "",
+    ffmpegPath: 'ffmpeg',
+    outputDirectory: '',
     chunkMinutes: 15,
-    maxSubtitleChars: 42
+    maxSubtitleChars: 42,
   },
   roughCut: {
-    outputDirectory: "",
+    outputDirectory: '',
     chunkMinutes: 5,
     minPauseSeconds: 0.65,
     keepPaddingSeconds: 0.18,
-    minClipSeconds: 0.45,
+    minClipSeconds: 0.9,
     silenceThresholdDb: -35,
-    targetKeepPercent: 22
+    targetKeepPercent: 22,
   },
   musicLoop: {
-    outputDirectory: "",
+    outputDirectory: '',
     targetMinutes: 13,
     targetSeconds: 48,
     targetFrames: 24,
     frameRate: 30,
     fadeInSeconds: 1.5,
     fadeOutSeconds: 4,
-    crossfadeSeconds: 4
+    crossfadeSeconds: 4,
   },
   chatTts: {
     enabled: false,
-    relayUrl: "wss://your-vps.example.com/chat-relay",
-    relayToken: "",
-    pythonPath: ".venv-f5\\Scripts\\python.exe",
-    referenceAudioPath: "",
-    referenceText: "",
+    relayUrl: 'wss://your-domain.example/chat-relay',
+    pythonPath: '.venv-f5\\Scripts\\python.exe',
+    referenceAudioPath: '',
+    referenceText: '',
     includeUsername: true,
     maxCharacters: 280,
-    speed: 1.05
+    speed: 1.05,
   },
   audio: {
-    deviceId: "",
+    deviceId: '',
     muted: false,
-    captureDesktop: false
+    captureDesktop: false,
   },
   overlay: {
-    size: 72
-  }
+    size: 72,
+  },
 };

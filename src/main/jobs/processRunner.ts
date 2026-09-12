@@ -1,5 +1,5 @@
-import { spawn } from "node:child_process";
-import { rm } from "node:fs/promises";
+import { spawn } from 'node:child_process';
+import { rm } from 'node:fs/promises';
 
 export interface ProcessRunOptions {
   command: string;
@@ -32,15 +32,15 @@ export class ProcessError extends Error {
     readonly diagnostic: string
   ) {
     super(message);
-    this.name = "ProcessError";
+    this.name = 'ProcessError';
   }
 }
 
 export class ProcessRunner {
   async run(options: ProcessRunOptions): Promise<ProcessResult> {
     const limit = options.maxCaptureBytes ?? 64 * 1024;
-    let stdout = "";
-    let stderr = "";
+    let stdout = '';
+    let stderr = '';
     let timeout: NodeJS.Timeout | undefined;
     let hardKill: NodeJS.Timeout | undefined;
     let aborted = false;
@@ -51,14 +51,14 @@ export class ProcessRunner {
           windowsHide: true,
           cwd: options.cwd,
           env: options.env,
-          stdio: ["ignore", "pipe", "pipe"]
+          stdio: ['ignore', 'pipe', 'pipe'],
         });
         const append = (current: string, chunk: Buffer | string): string => `${current}${String(chunk)}`.slice(-limit);
-        child.stdout.on("data", (chunk) => {
+        child.stdout.on('data', (chunk) => {
           stdout = append(stdout, chunk);
           options.onStdout?.(String(chunk));
         });
-        child.stderr.on("data", (chunk) => {
+        child.stderr.on('data', (chunk) => {
           stderr = append(stderr, chunk);
           options.onStderr?.(String(chunk));
         });
@@ -69,40 +69,63 @@ export class ProcessRunner {
           hardKill = setTimeout(() => killTree(child.pid), options.killGraceMs ?? 1500);
         };
         const onAbort = (): void => terminate();
-        options.signal?.addEventListener("abort", onAbort, { once: true });
+        options.signal?.addEventListener('abort', onAbort, { once: true });
         if (options.signal?.aborted) terminate();
         if (options.timeoutMs) timeout = setTimeout(terminate, options.timeoutMs);
 
         const finish = (): void => {
           if (timeout) clearTimeout(timeout);
           if (hardKill) clearTimeout(hardKill);
-          options.signal?.removeEventListener("abort", onAbort);
+          options.signal?.removeEventListener('abort', onAbort);
         };
-        child.once("error", (error) => {
+        child.once('error', (error) => {
           finish();
           reject(new ProcessError(error.message, options.category, options.jobId, undefined, stderr.trim()));
         });
-        child.once("exit", (code) => {
+        child.once('exit', (code) => {
           finish();
           if (aborted) {
-            const reason = options.signal?.aborted ? "cancelled" : "timed out";
-            reject(new ProcessError(`${options.category} ${reason}`, options.category, options.jobId, code ?? undefined, stderr.trim()));
+            const reason = options.signal?.aborted ? 'cancelled' : 'timed out';
+            reject(
+              new ProcessError(
+                `${options.category} ${reason}`,
+                options.category,
+                options.jobId,
+                code ?? undefined,
+                stderr.trim()
+              )
+            );
           } else if (code === 0) resolve({ stdout, stderr, exitCode: 0 });
-          else reject(new ProcessError(`${options.category} failed with code ${code ?? "unknown"}`, options.category, options.jobId, code ?? undefined, stderr.trim()));
+          else
+            reject(
+              new ProcessError(
+                `${options.category} failed with code ${code ?? 'unknown'}`,
+                options.category,
+                options.jobId,
+                code ?? undefined,
+                stderr.trim()
+              )
+            );
         });
       });
     } finally {
-      await Promise.all((options.cleanupPaths ?? []).map((path) => rm(path, { recursive: true, force: true }).catch(() => undefined)));
+      await Promise.all(
+        (options.cleanupPaths ?? []).map((path) => rm(path, { recursive: true, force: true }).catch(() => undefined))
+      );
     }
   }
 }
 
 function killTree(pid: number | undefined): void {
   if (!pid) return;
-  if (process.platform === "win32") {
-    const killer = spawn("taskkill.exe", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+  if (process.platform === 'win32') {
+    const killer = spawn('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
     killer.unref();
   } else {
-    try { process.kill(pid, "SIGKILL"); } catch { /* Process already exited. */ }
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      /* Process already exited. */
+    }
   }
 }

@@ -1,7 +1,7 @@
-import { mkdir, stat } from "node:fs/promises";
-import { basename, dirname, extname, join, parse } from "node:path";
-import type { AppConfig, MusicLoopOptions, MusicLoopProgress, MusicLoopResult } from "../../shared/types";
-import { ProcessRunner } from "../jobs/processRunner";
+import { mkdir, stat } from 'node:fs/promises';
+import { basename, dirname, extname, join, parse } from 'node:path';
+import type { AppConfig, MusicLoopOptions, MusicLoopProgress, MusicLoopResult } from '../../shared/types';
+import { ProcessRunner } from '../jobs/processRunner';
 
 const processes = new ProcessRunner();
 
@@ -9,7 +9,7 @@ interface ProbeResult {
   durationSeconds: number;
 }
 
-const AUDIO_EXTENSIONS = new Set([".aac", ".aif", ".aiff", ".flac", ".m4a", ".mp3", ".ogg", ".opus", ".wav", ".wma"]);
+const AUDIO_EXTENSIONS = new Set(['.aac', '.aif', '.aiff', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wma']);
 
 export class MusicLoopGenerator {
   async generate(
@@ -20,7 +20,7 @@ export class MusicLoopGenerator {
   ): Promise<MusicLoopResult> {
     const extension = extname(audioPath).toLowerCase();
     if (!AUDIO_EXTENSIONS.has(extension)) {
-      throw new Error("Choose a common audio file such as .mp3, .wav, .m4a, .flac, .aif, or .ogg.");
+      throw new Error('Choose a common audio file such as .mp3, .wav, .m4a, .flac, .aif, or .ogg.');
     }
 
     await stat(audioPath);
@@ -29,13 +29,13 @@ export class MusicLoopGenerator {
     const outputDirectory = options.outputDirectory.trim() || dirname(audioPath);
     await mkdir(outputDirectory, { recursive: true });
 
-    const ffmpeg = cleanExecutablePath(config.videoSubtitles.ffmpegPath) || "ffmpeg";
+    const ffmpeg = cleanExecutablePath(config.videoSubtitles.ffmpegPath) || 'ffmpeg';
     const ffprobe = resolveFfprobePath(ffmpeg);
 
-    onProgress({ stage: "probing", percent: 4, message: "Checking source audio" });
+    onProgress({ stage: 'probing', percent: 4, message: 'Checking source audio' });
     const source = await probeAudio(ffprobe, audioPath);
     if (source.durationSeconds <= 0) {
-      throw new Error("Could not read the song duration.");
+      throw new Error('Could not read the song duration.');
     }
 
     const crossfadeSeconds = calculateCrossfade(options.crossfadeSeconds, source.durationSeconds, durationSeconds);
@@ -49,55 +49,38 @@ export class MusicLoopGenerator {
       durationSeconds,
       fadeInSeconds,
       fadeOutSeconds,
-      crossfadeSeconds
+      crossfadeSeconds,
     });
 
     onProgress({
-      stage: "looping",
+      stage: 'looping',
       percent: 12,
-      message: copies > 1 ? `Blending ${copies} song copies` : "Trimming source audio"
+      message: copies > 1 ? `Blending ${copies} song copies` : 'Trimming source audio',
     });
 
-    await runFfmpeg(
-      ffmpeg,
-      buildFfmpegArgs(audioPath, outputPath, copies, filter),
-      durationSeconds,
-      (percent) => {
-        onProgress({ stage: "writing", percent, message: "Writing extended WAV" });
-      }
-    );
+    await runFfmpeg(ffmpeg, buildFfmpegArgs(audioPath, outputPath, copies, filter), durationSeconds, (percent) => {
+      onProgress({ stage: 'writing', percent, message: 'Writing extended WAV' });
+    });
 
-    onProgress({ stage: "complete", percent: 100, message: `Created ${basename(outputPath)}` });
+    onProgress({ stage: 'complete', percent: 100, message: `Created ${basename(outputPath)}` });
     return {
       audioPath,
       outputPath,
       durationSeconds,
       sourceDurationSeconds: source.durationSeconds,
       copies,
-      crossfadeSeconds
+      crossfadeSeconds,
     };
   }
 }
 
 function buildFfmpegArgs(audioPath: string, outputPath: string, copies: number, filter: string): string[] {
-  const args = ["-y", "-hide_banner"];
+  const args = ['-y', '-hide_banner'];
   for (let index = 0; index < copies; index += 1) {
-    args.push("-i", audioPath);
+    args.push('-i', audioPath);
   }
 
-  args.push(
-    "-filter_complex",
-    filter,
-    "-map",
-    "[out]",
-    "-ar",
-    "48000",
-    "-ac",
-    "2",
-    "-c:a",
-    "pcm_s16le",
-    outputPath
-  );
+  args.push('-filter_complex', filter, '-map', '[out]', '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', outputPath);
 
   return args;
 }
@@ -108,7 +91,7 @@ function buildFilter({
   durationSeconds,
   fadeInSeconds,
   fadeOutSeconds,
-  crossfadeSeconds
+  crossfadeSeconds,
 }: {
   copies: number;
   sourceDurationSeconds: number;
@@ -125,28 +108,30 @@ function buildFilter({
     );
   }
 
-  let current = "a0";
+  let current = 'a0';
   if (copies > 1 && crossfadeSeconds > 0) {
     for (let index = 1; index < copies; index += 1) {
-      const next = index === copies - 1 ? "looped" : `x${index}`;
+      const next = index === copies - 1 ? 'looped' : `x${index}`;
       parts.push(`[${current}][a${index}]acrossfade=d=${formatSeconds(crossfadeSeconds)}:c1=tri:c2=tri[${next}]`);
       current = next;
     }
   } else if (copies > 1) {
-    const streams = Array.from({ length: copies }, (_, index) => `[a${index}]`).join("");
+    const streams = Array.from({ length: copies }, (_, index) => `[a${index}]`).join('');
     parts.push(`${streams}concat=n=${copies}:v=0:a=1[looped]`);
-    current = "looped";
+    current = 'looped';
   }
 
   const fades = [`atrim=0:${formatSeconds(durationSeconds)}`];
   if (fadeInSeconds > 0) fades.push(`afade=t=in:st=0:d=${formatSeconds(fadeInSeconds)}`);
   if (fadeOutSeconds > 0) {
-    fades.push(`afade=t=out:st=${formatSeconds(Math.max(0, durationSeconds - fadeOutSeconds))}:d=${formatSeconds(fadeOutSeconds)}`);
+    fades.push(
+      `afade=t=out:st=${formatSeconds(Math.max(0, durationSeconds - fadeOutSeconds))}:d=${formatSeconds(fadeOutSeconds)}`
+    );
   }
-  fades.push("asetpts=PTS-STARTPTS[out]");
-  parts.push(`[${current}]${fades.join(",")}`);
+  fades.push('asetpts=PTS-STARTPTS[out]');
+  parts.push(`[${current}]${fades.join(',')}`);
 
-  return parts.join(";");
+  return parts.join(';');
 }
 
 function calculateCopies(targetSeconds: number, sourceSeconds: number, crossfadeSeconds: number): number {
@@ -162,32 +147,47 @@ function calculateCrossfade(requestedSeconds: number, sourceSeconds: number, tar
 }
 
 async function probeAudio(ffprobe: string, audioPath: string): Promise<ProbeResult> {
-  const output = await runCapture(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "json", audioPath]);
+  const output = await runCapture(ffprobe, [
+    '-v',
+    'error',
+    '-show_entries',
+    'format=duration',
+    '-of',
+    'json',
+    audioPath,
+  ]);
   const parsed = JSON.parse(output) as { format?: { duration?: string } };
   const durationSeconds = Number(parsed.format?.duration);
   if (!Number.isFinite(durationSeconds)) {
-    throw new Error("ffprobe could not read the song duration.");
+    throw new Error('ffprobe could not read the song duration.');
   }
   return { durationSeconds };
 }
 
 function runCapture(command: string, args: string[]): Promise<string> {
-  return processes.run({ command, args, category: "music probe", timeoutMs: 60_000 }).then((result) => result.stdout);
+  return processes.run({ command, args, category: 'music probe', timeoutMs: 60_000 }).then((result) => result.stdout);
 }
 
-function runFfmpeg(command: string, args: string[], durationSeconds: number, onProgress: (percent: number) => void): Promise<void> {
-  return processes.run({
-    command,
-    args,
-    category: "music loop render",
-    timeoutMs: 60 * 60_000,
-    onStderr: (text) => {
-      const seconds = parseFfmpegTime(text);
-      if (seconds !== undefined) {
-        onProgress(Math.min(98, Math.max(14, Math.round(14 + (seconds / durationSeconds) * 84))));
-      }
-    }
-  }).then(() => undefined);
+function runFfmpeg(
+  command: string,
+  args: string[],
+  durationSeconds: number,
+  onProgress: (percent: number) => void
+): Promise<void> {
+  return processes
+    .run({
+      command,
+      args,
+      category: 'music loop render',
+      timeoutMs: 60 * 60_000,
+      onStderr: (text) => {
+        const seconds = parseFfmpegTime(text);
+        if (seconds !== undefined) {
+          onProgress(Math.min(98, Math.max(14, Math.round(14 + (seconds / durationSeconds) * 84))));
+        }
+      },
+    })
+    .then(() => undefined);
 }
 
 function parseFfmpegTime(text: string): number | undefined {
@@ -196,15 +196,19 @@ function parseFfmpegTime(text: string): number | undefined {
   return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
 }
 
-async function nextAvailableOutputPath(outputDirectory: string, sourceName: string, durationSeconds: number): Promise<string> {
-  const safeName = sourceName.replace(/[^\w.-]+/g, "-").slice(0, 60) || "music";
+async function nextAvailableOutputPath(
+  outputDirectory: string,
+  sourceName: string,
+  durationSeconds: number
+): Promise<string> {
+  const safeName = sourceName.replace(/[^\w.-]+/g, '-').slice(0, 60) || 'music';
   const durationToken = formatDurationToken(durationSeconds);
   for (let index = 0; index < 1000; index += 1) {
-    const suffix = index === 0 ? "" : `-${index}`;
+    const suffix = index === 0 ? '' : `-${index}`;
     const outputPath = join(outputDirectory, `${safeName}_extended_${durationToken}${suffix}.wav`);
     if (!(await exists(outputPath))) return outputPath;
   }
-  throw new Error("Could not find an available music output filename.");
+  throw new Error('Could not find an available music output filename.');
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -217,14 +221,14 @@ async function exists(path: string): Promise<boolean> {
 }
 
 function resolveFfprobePath(ffmpeg: string): string {
-  if (!ffmpeg.includes("\\") && !ffmpeg.includes("/")) return "ffprobe";
+  if (!ffmpeg.includes('\\') && !ffmpeg.includes('/')) return 'ffprobe';
   const parsed = parse(ffmpeg);
-  const suffix = parsed.ext.toLowerCase() === ".exe" ? ".exe" : "";
+  const suffix = parsed.ext.toLowerCase() === '.exe' ? '.exe' : '';
   return join(parsed.dir, `ffprobe${suffix}`);
 }
 
 function cleanExecutablePath(path: string): string {
-  return path.trim().replace(/^"|"$/g, "");
+  return path.trim().replace(/^"|"$/g, '');
 }
 
 function clampNumber(value: number, min: number, max: number): number {
@@ -233,7 +237,7 @@ function clampNumber(value: number, min: number, max: number): number {
 }
 
 function formatSeconds(value: number): string {
-  return value.toFixed(6).replace(/0+$/g, "").replace(/\.$/g, "");
+  return value.toFixed(6).replace(/0+$/g, '').replace(/\.$/g, '');
 }
 
 function formatDurationToken(durationSeconds: number): string {
@@ -243,9 +247,9 @@ function formatDurationToken(durationSeconds: number): string {
   const seconds = totalSeconds % 60;
   const millis = Math.round((durationSeconds - totalSeconds) * 1000);
   const main = hours > 0 ? `${pad(hours)}h${pad(minutes)}m${pad(seconds)}s` : `${pad(minutes)}m${pad(seconds)}s`;
-  return millis > 0 ? `${main}${String(millis).padStart(3, "0")}ms` : main;
+  return millis > 0 ? `${main}${String(millis).padStart(3, '0')}ms` : main;
 }
 
 function pad(value: number): string {
-  return String(value).padStart(2, "0");
+  return String(value).padStart(2, '0');
 }

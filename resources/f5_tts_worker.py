@@ -35,7 +35,12 @@ def prepare_generated_text(value):
     text = normalize_text(value)
     if not text.endswith((".", "!", "?", "…", "。", "！", "？")):
         text += "."
-    return text
+    # F5-TTS can occasionally lose the onset of the first spoken token at the
+    # conditioning-to-generation boundary.  A leading ellipsis gives the
+    # model a short, silent prompt segment to settle into generation.  Unlike
+    # a spoken warm-up word (for example, "oh"), it never adds a word to the
+    # message the listener hears.
+    return "… " + text
 
 
 try:

@@ -1,10 +1,10 @@
-export type ActivationMode = "toggle" | "pushToTalk";
+export type ActivationMode = 'toggle' | 'pushToTalk';
 
-export type DictationStatus = "idle" | "recording" | "processing" | "error";
+export type DictationStatus = 'idle' | 'recording' | 'processing' | 'error';
 
-export type OutputMode = "transcribe" | "translateEnglish";
+export type OutputMode = 'transcribe' | 'translateEnglish';
 
-export type ChatTtsState = "disabled" | "connecting" | "loading" | "ready" | "speaking" | "error";
+export type ChatTtsState = 'disabled' | 'connecting' | 'loading' | 'ready' | 'speaking' | 'error';
 
 export interface ChatTtsStatus {
   state: ChatTtsState;
@@ -13,6 +13,10 @@ export interface ChatTtsStatus {
   queueLength: number;
   lastMessage?: string;
   at: string;
+}
+
+export interface ChatTtsCredentialsStatus {
+  hasRelayToken: boolean;
 }
 
 export interface WhisperModel {
@@ -38,6 +42,10 @@ export interface AppConfig {
   };
   local: {
     modelId: string;
+    liveModelId: string;
+    streamingEnabled: boolean;
+    accurateFinalPass: boolean;
+    partialIntervalMs: number;
     whisperExecutablePath: string;
     language: string;
     threads: number;
@@ -72,7 +80,6 @@ export interface AppConfig {
   chatTts: {
     enabled: boolean;
     relayUrl: string;
-    relayToken: string;
     pythonPath: string;
     referenceAudioPath: string;
     referenceText: string;
@@ -92,20 +99,20 @@ export interface AppConfig {
   };
 }
 
-export type AppConfigSection = Exclude<keyof AppConfig, "schemaVersion">;
+export type AppConfigSection = Exclude<keyof AppConfig, 'schemaVersion'>;
 
 export type AppConfigPatch =
-  | { key: "activationMode"; value: ActivationMode }
-  | { key: "hotkey"; value: string }
-  | { key: "summaries"; value: Partial<AppConfig["summaries"]> }
-  | { key: "output"; value: Partial<AppConfig["output"]> }
-  | { key: "local"; value: Partial<AppConfig["local"]> }
-  | { key: "videoSubtitles"; value: Partial<AppConfig["videoSubtitles"]> }
-  | { key: "roughCut"; value: Partial<AppConfig["roughCut"]> }
-  | { key: "musicLoop"; value: Partial<AppConfig["musicLoop"]> }
-  | { key: "chatTts"; value: Partial<AppConfig["chatTts"]> }
-  | { key: "audio"; value: Partial<AppConfig["audio"]> }
-  | { key: "overlay"; value: Partial<AppConfig["overlay"]> };
+  | { key: 'activationMode'; value: ActivationMode }
+  | { key: 'hotkey'; value: string }
+  | { key: 'summaries'; value: Partial<AppConfig['summaries']> }
+  | { key: 'output'; value: Partial<AppConfig['output']> }
+  | { key: 'local'; value: Partial<AppConfig['local']> }
+  | { key: 'videoSubtitles'; value: Partial<AppConfig['videoSubtitles']> }
+  | { key: 'roughCut'; value: Partial<AppConfig['roughCut']> }
+  | { key: 'musicLoop'; value: Partial<AppConfig['musicLoop']> }
+  | { key: 'chatTts'; value: Partial<AppConfig['chatTts']> }
+  | { key: 'audio'; value: Partial<AppConfig['audio']> }
+  | { key: 'overlay'; value: Partial<AppConfig['overlay']> };
 
 export interface ModelStatus {
   id: string;
@@ -114,13 +121,15 @@ export interface ModelStatus {
   downloaded: boolean;
   sizeBytes?: number;
   sha1?: string;
-  integrity: "missing" | "verifying" | "ready" | "corrupt";
+  integrity: 'missing' | 'verifying' | 'ready' | 'corrupt';
 }
 
 export interface RuntimeStatus {
   downloaded: boolean;
   folder: string;
   executablePath: string;
+  serverExecutablePath: string;
+  streamingAvailable: boolean;
 }
 
 export interface RecordingTextFile {
@@ -141,11 +150,11 @@ export interface DownloadProgress {
   receivedBytes: number;
   totalBytes?: number;
   percent?: number;
-  state: "downloading" | "verifying" | "complete" | "error";
+  state: 'downloading' | 'verifying' | 'complete' | 'error';
   message?: string;
 }
 
-export type JobState = "queued" | "running" | "completed" | "error" | "cancelled";
+export type JobState = 'queued' | 'running' | 'completed' | 'error' | 'cancelled';
 
 export interface JobSnapshot {
   id: string;
@@ -165,16 +174,27 @@ export interface TranscribeAudioPayload {
   sessionId: string;
 }
 
+export interface StreamingAudioPayload {
+  audio: ArrayBuffer;
+  sampleRate: number;
+  sessionId: string;
+}
+
+export type LiveTranscriptionStatus = 'disabled' | 'warming' | 'ready' | 'transcribing' | 'fallback';
+
 export interface DictationState {
   status: DictationStatus;
   sessionId?: string;
   sequence?: number;
   message?: string;
   lastText?: string;
+  partialText?: string;
+  liveStatus?: LiveTranscriptionStatus;
+  liveLatencyMs?: number;
 }
 
 export interface RecordingCommand {
-  action: "start" | "stop";
+  action: 'start' | 'stop';
   sessionId: string;
 }
 
@@ -185,7 +205,7 @@ export interface VideoSubtitleOptions {
 }
 
 export interface VideoSubtitleProgress {
-  stage: "extracting" | "transcribing" | "writing" | "complete" | "error";
+  stage: 'extracting' | 'transcribing' | 'writing' | 'complete' | 'error';
   percent?: number;
   currentChunk?: number;
   totalChunks?: number;
@@ -209,8 +229,29 @@ export interface RoughCutOptions {
   targetKeepPercent: number;
 }
 
+export type RoughCutMediaKind = 'video' | 'audio';
+
+export type RoughCutAiProvider = 'lm-studio' | 'openai';
+
+export type RoughCutReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
+export type RoughCutEditorAgent = 'tight-cut' | 'story-editor' | 'gentle-cleanup';
+
+/**
+ * Kept request-scoped on purpose: the renderer supplies the OpenAI key only
+ * for an auto-selection request and the app never writes it to config.json.
+ */
+export interface RoughCutAiSettings {
+  provider: RoughCutAiProvider;
+  model: string;
+  baseUrl: string;
+  apiKey?: string;
+  reasoningEffort: RoughCutReasoningEffort;
+  agent: RoughCutEditorAgent;
+}
+
 export interface RoughCutProgress {
-  stage: "extracting" | "transcribing" | "analyzing" | "cutting" | "writing" | "complete" | "error";
+  stage: 'extracting' | 'transcribing' | 'analyzing' | 'cutting' | 'writing' | 'complete' | 'error';
   percent?: number;
   currentChunk?: number;
   totalChunks?: number;
@@ -269,6 +310,7 @@ export interface RoughCutScriptItem {
 
 export interface RoughCutPlan {
   videoPath: string;
+  mediaKind: RoughCutMediaKind;
   chunks: number;
   durationMs: number;
   targetDurationMs: number;
@@ -277,7 +319,11 @@ export interface RoughCutPlan {
 
 export interface RoughCutResult {
   videoPath: string;
+  mediaKind: RoughCutMediaKind;
   outputPath: string;
+  /** The review render. It only becomes an export once the user confirms it. */
+  previewPath: string;
+  finalPath?: string;
   edlPath: string;
   transcriptPath: string;
   chunks: number;
@@ -295,7 +341,7 @@ export interface MusicLoopOptions {
 }
 
 export interface MusicLoopProgress {
-  stage: "probing" | "looping" | "writing" | "complete" | "error";
+  stage: 'probing' | 'looping' | 'writing' | 'complete' | 'error';
   percent?: number;
   message: string;
 }
@@ -307,4 +353,55 @@ export interface MusicLoopResult {
   sourceDurationSeconds: number;
   copies: number;
   crossfadeSeconds: number;
+}
+
+export type ThumbnailLayerKind = 'background' | 'image' | 'face' | 'text' | 'arrow';
+
+export interface ThumbnailLayer {
+  id: string;
+  kind: ThumbnailLayerKind;
+  name: string;
+  visible: boolean;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  arrowStyle?: 'curved' | 'straight' | 'loop' | 'burst';
+  scale?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  text?: string;
+  color?: string;
+  fontFamily?: string;
+  imageDataUrl?: string;
+}
+
+export interface ThumbnailProject {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  script: string;
+  titleProvider?: 'local' | 'lm-studio';
+  titles: string[];
+  selectedTitle?: string;
+  layers: ThumbnailLayer[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ThumbnailCredentialsStatus {
+  hasOpenAiKey: boolean;
+  hasHuggingFaceToken: boolean;
+}
+
+export type UpdateState = 'checking' | 'current' | 'available' | 'updating' | 'error';
+
+export interface UpdateStatus {
+  state: UpdateState;
+  currentCommit: string;
+  latestCommit?: string;
+  latestDate?: string;
+  message: string;
 }

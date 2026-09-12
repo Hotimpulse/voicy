@@ -1,16 +1,26 @@
-import { Check, Clock3, FileAudio, FolderOpen, Music2, RefreshCw, SlidersHorizontal, TimerReset, Wand2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { AppConfig, MusicLoopProgress, MusicLoopResult } from "../../../../shared/types";
-import { AppTopBar } from "../../widgets/app/AppTopBar";
+import {
+  Check,
+  Clock3,
+  FileAudio,
+  FolderOpen,
+  Music2,
+  RefreshCw,
+  SlidersHorizontal,
+  TimerReset,
+  Wand2,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import type { AppConfig, MusicLoopProgress, MusicLoopResult } from '../../../../shared/types';
+import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function MusicLoopPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
-  const [audioPath, setAudioPath] = useState("");
-  const [timecode, setTimecode] = useState("00;13;48;24");
+  const [audioPath, setAudioPath] = useState('');
+  const [timecode, setTimecode] = useState('00;13;48;24');
   const [progress, setProgress] = useState<MusicLoopProgress | null>(null);
   const [result, setResult] = useState<MusicLoopResult | null>(null);
-  const [message, setMessage] = useState("Ready");
-  const busy = progress?.stage === "probing" || progress?.stage === "looping" || progress?.stage === "writing";
+  const [message, setMessage] = useState('Ready');
+  const busy = progress?.stage === 'probing' || progress?.stage === 'looping' || progress?.stage === 'writing';
 
   useEffect(() => {
     if (!window.voicy) return undefined;
@@ -30,15 +40,15 @@ export function MusicLoopPage(): JSX.Element {
     setTimecode(formatConfigTimecode(next));
     let saved = config ?? next;
     if (!config || JSON.stringify(config.musicLoop) !== JSON.stringify(next.musicLoop)) {
-      saved = await window.voicy.patchConfig({ key: "musicLoop", value: next.musicLoop });
+      saved = await window.voicy.patchConfig({ key: 'musicLoop', value: next.musicLoop });
     }
     if (!config || JSON.stringify(config.videoSubtitles) !== JSON.stringify(next.videoSubtitles)) {
-      saved = await window.voicy.patchConfig({ key: "videoSubtitles", value: next.videoSubtitles });
+      saved = await window.voicy.patchConfig({ key: 'videoSubtitles', value: next.videoSubtitles });
     }
     setConfig(saved);
   };
 
-  const updateMusicLoop = async (patch: Partial<AppConfig["musicLoop"]>): Promise<void> => {
+  const updateMusicLoop = async (patch: Partial<AppConfig['musicLoop']>): Promise<void> => {
     if (!config) return;
     await updateConfig({ ...config, musicLoop: { ...config.musicLoop, ...patch } });
   };
@@ -48,7 +58,7 @@ export function MusicLoopPage(): JSX.Element {
     if (path) {
       setAudioPath(path);
       setResult(null);
-      setMessage("Song selected");
+      setMessage('Song selected');
     }
   };
 
@@ -64,35 +74,41 @@ export function MusicLoopPage(): JSX.Element {
     if (path) await updateConfig({ ...config, videoSubtitles: { ...config.videoSubtitles, ffmpegPath: path } });
   };
 
+  const openOutputFolder = async (): Promise<void> => {
+    const outputFolder = config?.musicLoop.outputDirectory.trim();
+    if (outputFolder) await window.voicy.openFolder(outputFolder);
+    else if (audioPath) await window.voicy.showInFolder(audioPath);
+  };
+
   const applyTimecode = async (value: string): Promise<void> => {
     if (!config) return;
     const parsed = parsePremiereTimecode(value, config.musicLoop.frameRate);
     if (!parsed) {
       setTimecode(formatConfigTimecode(config));
-      setMessage("Use HH;MM;SS;FF");
+      setMessage('Use HH;MM;SS;FF');
       return;
     }
     await updateMusicLoop(parsed);
-    setMessage("Duration set");
+    setMessage('Duration set');
   };
 
   const generate = async (): Promise<void> => {
     if (!config || !audioPath || busy) return;
     setResult(null);
-    setProgress({ stage: "probing", percent: 2, message: "Preparing music loop" });
-    setMessage("Preparing music loop");
+    setProgress({ stage: 'probing', percent: 2, message: 'Preparing music loop' });
+    setMessage('Preparing music loop');
     try {
       const nextResult = await window.voicy.generateMusicLoop(audioPath, {
         outputDirectory: config.musicLoop.outputDirectory,
         durationSeconds: getConfigDurationSeconds(config),
         fadeInSeconds: config.musicLoop.fadeInSeconds,
         fadeOutSeconds: config.musicLoop.fadeOutSeconds,
-        crossfadeSeconds: config.musicLoop.crossfadeSeconds
+        crossfadeSeconds: config.musicLoop.crossfadeSeconds,
       });
       setResult(nextResult);
-      setMessage("Music bed created");
+      setMessage('Music bed created');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Music extension failed");
+      setMessage(error instanceof Error ? error.message : 'Music extension failed');
     }
   };
 
@@ -130,7 +146,7 @@ export function MusicLoopPage(): JSX.Element {
             </div>
             <div className="path-box">
               <span>Selected file</span>
-              <code>{audioPath || "No song selected"}</code>
+              <code>{audioPath || 'No song selected'}</code>
             </div>
             <button className="primary-button" type="button" onClick={() => void pickAudio()} disabled={busy}>
               <FolderOpen size={17} />
@@ -151,7 +167,12 @@ export function MusicLoopPage(): JSX.Element {
                   onChange={(event) => setTimecode(event.target.value)}
                   onBlur={(event) => void applyTimecode(event.target.value)}
                 />
-                <button type="button" className="icon-button" onClick={() => void applyTimecode(timecode)} title="Apply timecode">
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => void applyTimecode(timecode)}
+                  title="Apply timecode"
+                >
                   <TimerReset size={17} />
                 </button>
               </div>
@@ -164,7 +185,9 @@ export function MusicLoopPage(): JSX.Element {
                   min={0}
                   max={1440}
                   value={config.musicLoop.targetMinutes}
-                  onChange={(event) => void updateMusicLoop({ targetMinutes: clampInteger(Number(event.target.value), 0, 1440) })}
+                  onChange={(event) =>
+                    void updateMusicLoop({ targetMinutes: clampInteger(Number(event.target.value), 0, 1440) })
+                  }
                 />
               </label>
               <label>
@@ -174,7 +197,9 @@ export function MusicLoopPage(): JSX.Element {
                   min={0}
                   max={59}
                   value={config.musicLoop.targetSeconds}
-                  onChange={(event) => void updateMusicLoop({ targetSeconds: clampInteger(Number(event.target.value), 0, 59) })}
+                  onChange={(event) =>
+                    void updateMusicLoop({ targetSeconds: clampInteger(Number(event.target.value), 0, 59) })
+                  }
                 />
               </label>
               <label>
@@ -185,7 +210,13 @@ export function MusicLoopPage(): JSX.Element {
                   max={Math.max(0, Math.round(config.musicLoop.frameRate) - 1)}
                   value={config.musicLoop.targetFrames}
                   onChange={(event) =>
-                    void updateMusicLoop({ targetFrames: clampInteger(Number(event.target.value), 0, Math.max(0, Math.round(config.musicLoop.frameRate) - 1)) })
+                    void updateMusicLoop({
+                      targetFrames: clampInteger(
+                        Number(event.target.value),
+                        0,
+                        Math.max(0, Math.round(config.musicLoop.frameRate) - 1)
+                      ),
+                    })
                   }
                 />
               </label>
@@ -226,7 +257,9 @@ export function MusicLoopPage(): JSX.Element {
                   max={120}
                   step={0.1}
                   value={config.musicLoop.fadeInSeconds}
-                  onChange={(event) => void updateMusicLoop({ fadeInSeconds: clampDecimal(Number(event.target.value), 0, 120) })}
+                  onChange={(event) =>
+                    void updateMusicLoop({ fadeInSeconds: clampDecimal(Number(event.target.value), 0, 120) })
+                  }
                 />
               </label>
               <label>
@@ -237,7 +270,9 @@ export function MusicLoopPage(): JSX.Element {
                   max={120}
                   step={0.1}
                   value={config.musicLoop.fadeOutSeconds}
-                  onChange={(event) => void updateMusicLoop({ fadeOutSeconds: clampDecimal(Number(event.target.value), 0, 120) })}
+                  onChange={(event) =>
+                    void updateMusicLoop({ fadeOutSeconds: clampDecimal(Number(event.target.value), 0, 120) })
+                  }
                 />
               </label>
               <label>
@@ -248,7 +283,9 @@ export function MusicLoopPage(): JSX.Element {
                   max={30}
                   step={0.1}
                   value={config.musicLoop.crossfadeSeconds}
-                  onChange={(event) => void updateMusicLoop({ crossfadeSeconds: clampDecimal(Number(event.target.value), 0, 30) })}
+                  onChange={(event) =>
+                    void updateMusicLoop({ crossfadeSeconds: clampDecimal(Number(event.target.value), 0, 30) })
+                  }
                 />
               </label>
             </div>
@@ -257,9 +294,19 @@ export function MusicLoopPage(): JSX.Element {
               <div className="inline-field">
                 <input
                   value={config.videoSubtitles.ffmpegPath}
-                  onChange={(event) => void updateConfig({ ...config, videoSubtitles: { ...config.videoSubtitles, ffmpegPath: event.target.value } })}
+                  onChange={(event) =>
+                    void updateConfig({
+                      ...config,
+                      videoSubtitles: { ...config.videoSubtitles, ffmpegPath: event.target.value },
+                    })
+                  }
                 />
-                <button type="button" className="icon-button" onClick={() => void pickFfmpeg()} title="Choose ffmpeg.exe">
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => void pickFfmpeg()}
+                  title="Choose ffmpeg.exe"
+                >
                   <FolderOpen size={17} />
                 </button>
               </div>
@@ -272,14 +319,33 @@ export function MusicLoopPage(): JSX.Element {
                   placeholder="Same folder as the song"
                   onChange={(event) => void updateMusicLoop({ outputDirectory: event.target.value })}
                 />
-                <button type="button" className="icon-button" onClick={() => void pickOutputFolder()} title="Choose output folder">
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => void pickOutputFolder()}
+                  title="Choose output folder"
+                >
                   <FolderOpen size={17} />
                 </button>
               </div>
             </label>
-            <button className="primary-button" type="button" onClick={() => void generate()} disabled={!audioPath || busy || getConfigDurationSeconds(config) <= 0}>
+            <button
+              className="secondary-button compact-button"
+              type="button"
+              onClick={() => void openOutputFolder()}
+              disabled={!config.musicLoop.outputDirectory.trim() && !audioPath}
+            >
+              <FolderOpen size={17} />
+              <span>Open output folder</span>
+            </button>
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => void generate()}
+              disabled={!audioPath || busy || getConfigDurationSeconds(config) <= 0}
+            >
               {busy ? <RefreshCw size={17} /> : <Wand2 size={17} />}
-              <span>{busy ? "Generating music bed" : "Generate exact-length WAV"}</span>
+              <span>{busy ? 'Generating music bed' : 'Generate exact-length WAV'}</span>
             </button>
           </section>
         </div>
@@ -298,7 +364,7 @@ export function MusicLoopPage(): JSX.Element {
               <span>{message}</span>
             </div>
             <div className="model-meta">
-              <span>{progress?.stage ?? "idle"}</span>
+              <span>{progress?.stage ?? 'idle'}</span>
               <span>{formatDuration(getConfigDurationSeconds(config))}</span>
             </div>
           </div>
@@ -308,7 +374,11 @@ export function MusicLoopPage(): JSX.Element {
               <div className="path-box">
                 <span>WAV</span>
                 <code>{result.outputPath}</code>
-                <button className="secondary-button compact-button" type="button" onClick={() => void window.voicy.revealGeneratedMusicLoop(result.outputPath)}>
+                <button
+                  className="secondary-button compact-button"
+                  type="button"
+                  onClick={() => void window.voicy.revealGeneratedMusicLoop(result.outputPath)}
+                >
                   <FolderOpen size={17} />
                   <span>Reveal WAV</span>
                 </button>
@@ -336,7 +406,10 @@ function getConfigDurationSeconds(config: AppConfig): number {
   return targetMinutes * 60 + targetSeconds + targetFrames / Math.max(1, frameRate);
 }
 
-function parsePremiereTimecode(value: string, frameRate: number): Pick<AppConfig["musicLoop"], "targetMinutes" | "targetSeconds" | "targetFrames"> | null {
+function parsePremiereTimecode(
+  value: string,
+  frameRate: number
+): Pick<AppConfig['musicLoop'], 'targetMinutes' | 'targetSeconds' | 'targetFrames'> | null {
   const match = value.trim().match(/^(\d{1,2})[:;](\d{1,2})[:;](\d{1,2})[:;](\d{1,2})$/);
   if (!match) return null;
   const hours = Number(match[1]);
@@ -344,11 +417,17 @@ function parsePremiereTimecode(value: string, frameRate: number): Pick<AppConfig
   const seconds = Number(match[3]);
   const frames = Number(match[4]);
   const maxFrame = Math.max(0, Math.round(frameRate) - 1);
-  if ([hours, minutes, seconds, frames].some((part) => !Number.isFinite(part)) || minutes > 59 || seconds > 59 || frames > maxFrame) return null;
+  if (
+    [hours, minutes, seconds, frames].some((part) => !Number.isFinite(part)) ||
+    minutes > 59 ||
+    seconds > 59 ||
+    frames > maxFrame
+  )
+    return null;
   return {
     targetMinutes: hours * 60 + minutes,
     targetSeconds: seconds,
-    targetFrames: frames
+    targetFrames: frames,
   };
 }
 
@@ -366,7 +445,7 @@ function formatDuration(durationSeconds: number): string {
   const seconds = totalSeconds % 60;
   const millis = Math.round((durationSeconds - totalSeconds) * 1000);
   const main = hours > 0 ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
-  return millis > 0 ? `${main}.${String(millis).padStart(3, "0")}` : main;
+  return millis > 0 ? `${main}.${String(millis).padStart(3, '0')}` : main;
 }
 
 function clampInteger(value: number, min: number, max: number): number {
@@ -380,5 +459,5 @@ function clampDecimal(value: number, min: number, max: number): number {
 }
 
 function pad(value: number): string {
-  return String(value).padStart(2, "0");
+  return String(value).padStart(2, '0');
 }

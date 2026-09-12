@@ -1,33 +1,72 @@
-import { Check, Clipboard, Download, FileText, FolderOpen, HardDrive, Keyboard, Mic, MicOff, RefreshCw, Settings } from "lucide-react";
-import type { KeyboardEvent } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { AppConfig, DictationState, DownloadProgress, ModelStatus, RecordingTextFile, RuntimeStatus, WhisperModel } from "../../../../shared/types";
-import { AppTopBar } from "../../widgets/app/AppTopBar";
+import {
+  Check,
+  Clipboard,
+  Download,
+  FileText,
+  FolderOpen,
+  HardDrive,
+  Keyboard,
+  Mic,
+  MicOff,
+  RefreshCw,
+  Settings,
+} from 'lucide-react';
+import type { KeyboardEvent } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+  AppConfig,
+  DictationState,
+  DownloadProgress,
+  ModelStatus,
+  RecordingTextFile,
+  RuntimeStatus,
+  WhisperModel,
+} from '../../../../shared/types';
+import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function SettingsPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [models, setModels] = useState<WhisperModel[]>([]);
   const [modelStatus, setModelStatus] = useState<ModelStatus | null>(null);
+  const [liveModelStatus, setLiveModelStatus] = useState<ModelStatus | null>(null);
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatus | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
-  const [modelFolder, setModelFolder] = useState("");
+  const [modelFolder, setModelFolder] = useState('');
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [recordings, setRecordings] = useState<RecordingTextFile[]>([]);
-  const [copiedRecording, setCopiedRecording] = useState("");
-  const [state, setState] = useState<DictationState>({ status: "idle" });
+  const [copiedRecording, setCopiedRecording] = useState('');
+  const [state, setState] = useState<DictationState>({ status: 'idle' });
   const [capturingHotkey, setCapturingHotkey] = useState(false);
   const [saved, setSaved] = useState(false);
+  const recordingsViewport = useRef<HTMLDivElement>(null);
 
   const selectedModel = useMemo(() => models.find((model) => model.id === config?.local.modelId), [models, config]);
+  const selectedLiveModel = useMemo(
+    () => models.find((model) => model.id === config?.local.liveModelId),
+    [models, config]
+  );
+  const recordingsVirtualizer = useVirtualizer({
+    count: recordings.length,
+    getScrollElement: () => recordingsViewport.current,
+    estimateSize: () => 66,
+    overscan: 5,
+  });
 
   const refreshDevices = useCallback(async () => {
-    await navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => stream.getTracks().forEach((track) => track.stop()));
+    await navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => stream.getTracks().forEach((track) => track.stop()));
     const all = await navigator.mediaDevices.enumerateDevices();
-    setDevices(all.filter((device) => device.kind === "audioinput"));
+    setDevices(all.filter((device) => device.kind === 'audioinput'));
   }, []);
 
   const refreshModelStatus = useCallback(async (modelId: string) => {
     setModelStatus(await window.voicy.getModelStatus(modelId));
+  }, []);
+
+  const refreshLiveModelStatus = useCallback(async (modelId: string) => {
+    setLiveModelStatus(await window.voicy.getModelStatus(modelId));
   }, []);
 
   const refreshRecordings = useCallback(async () => {
@@ -36,12 +75,15 @@ export function SettingsPage(): JSX.Element {
 
   useEffect(() => {
     if (!window.voicy) return undefined;
-    void Promise.all([window.voicy.getConfig(), window.voicy.listModels(), window.voicy.listRecordings()]).then(([nextConfig, nextModels, nextRecordings]) => {
-      setConfig(nextConfig);
-      setModels(nextModels);
-      setRecordings(nextRecordings);
-      void refreshModelStatus(nextConfig.local.modelId);
-    });
+    void Promise.all([window.voicy.getConfig(), window.voicy.listModels(), window.voicy.listRecordings()]).then(
+      ([nextConfig, nextModels, nextRecordings]) => {
+        setConfig(nextConfig);
+        setModels(nextModels);
+        setRecordings(nextRecordings);
+        void refreshModelStatus(nextConfig.local.modelId);
+        void refreshLiveModelStatus(nextConfig.local.liveModelId);
+      }
+    );
     void window.voicy.getModelFolder().then(setModelFolder);
     void window.voicy.getRuntimeStatus().then(setRuntimeStatus);
     void refreshDevices().catch(() => undefined);
@@ -51,7 +93,7 @@ export function SettingsPage(): JSX.Element {
       offState();
       offProgress();
     };
-  }, [refreshDevices, refreshModelStatus]);
+  }, [refreshDevices, refreshLiveModelStatus, refreshModelStatus]);
 
   useEffect(() => {
     if (!state.lastText) return;
@@ -66,7 +108,10 @@ export function SettingsPage(): JSX.Element {
             <Settings size={18} />
             <h2>Voicy did not load its desktop bridge</h2>
           </div>
-          <p className="body-copy">Reinstall from the latest installer and restart the app. The renderer is visible, but Electron did not attach the preload API.</p>
+          <p className="body-copy">
+            Reinstall from the latest installer and restart the app. The renderer is visible, but Electron did not
+            attach the preload API.
+          </p>
         </section>
       </main>
     );
@@ -88,11 +133,15 @@ export function SettingsPage(): JSX.Element {
   const updateConfig = async (next: AppConfig): Promise<void> => {
     setConfig(next);
     let saved = config;
-    if (config.activationMode !== next.activationMode) saved = await window.voicy.patchConfig({ key: "activationMode", value: next.activationMode });
-    if (config.hotkey !== next.hotkey) saved = await window.voicy.patchConfig({ key: "hotkey", value: next.hotkey });
-    if (JSON.stringify(config.output) !== JSON.stringify(next.output)) saved = await window.voicy.patchConfig({ key: "output", value: next.output });
-    if (JSON.stringify(config.audio) !== JSON.stringify(next.audio)) saved = await window.voicy.patchConfig({ key: "audio", value: next.audio });
-    if (JSON.stringify(config.local) !== JSON.stringify(next.local)) saved = await window.voicy.patchConfig({ key: "local", value: next.local });
+    if (config.activationMode !== next.activationMode)
+      saved = await window.voicy.patchConfig({ key: 'activationMode', value: next.activationMode });
+    if (config.hotkey !== next.hotkey) saved = await window.voicy.patchConfig({ key: 'hotkey', value: next.hotkey });
+    if (JSON.stringify(config.output) !== JSON.stringify(next.output))
+      saved = await window.voicy.patchConfig({ key: 'output', value: next.output });
+    if (JSON.stringify(config.audio) !== JSON.stringify(next.audio))
+      saved = await window.voicy.patchConfig({ key: 'audio', value: next.audio });
+    if (JSON.stringify(config.local) !== JSON.stringify(next.local))
+      saved = await window.voicy.patchConfig({ key: 'local', value: next.local });
     setConfig(saved);
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1200);
@@ -104,6 +153,13 @@ export function SettingsPage(): JSX.Element {
     setModelStatus(status);
   };
 
+  const downloadLiveModel = async (): Promise<void> => {
+    setProgress(null);
+    const status = await window.voicy.downloadModel(config.local.liveModelId);
+    setLiveModelStatus(status);
+    if (config.local.liveModelId === config.local.modelId) setModelStatus(status);
+  };
+
   const pickExecutable = async (): Promise<void> => {
     const path = await window.voicy.pickWhisperExecutable();
     if (path) await updateConfig({ ...config, local: { ...config.local, whisperExecutablePath: path } });
@@ -113,7 +169,10 @@ export function SettingsPage(): JSX.Element {
     setProgress(null);
     const status = await window.voicy.installRuntime();
     setRuntimeStatus(status);
-    if (!config.local.whisperExecutablePath.trim() || /^whisper-cli(\.exe)?$/i.test(config.local.whisperExecutablePath.trim())) {
+    if (
+      !config.local.whisperExecutablePath.trim() ||
+      /^whisper-cli(\.exe)?$/i.test(config.local.whisperExecutablePath.trim())
+    ) {
       await updateConfig({ ...config, local: { ...config.local, whisperExecutablePath: status.executablePath } });
     }
   };
@@ -121,7 +180,7 @@ export function SettingsPage(): JSX.Element {
   const copyRecording = async (id: string): Promise<void> => {
     await window.voicy.copyRecording(id);
     setCopiedRecording(id);
-    window.setTimeout(() => setCopiedRecording(""), 1200);
+    window.setTimeout(() => setCopiedRecording(''), 1200);
   };
 
   return (
@@ -142,12 +201,18 @@ export function SettingsPage(): JSX.Element {
               <Settings size={18} />
               <h2>Transcription</h2>
             </div>
-            <div className="local-transcription-banner">
-              Local whisper.cpp transcription
-            </div>
+            <div className="local-transcription-banner">Local whisper.cpp transcription</div>
             <label>
               Output behavior
-              <select value={config.output.mode} onChange={(event) => void updateConfig({ ...config, output: { ...config.output, mode: event.target.value as AppConfig["output"]["mode"] } })}>
+              <select
+                value={config.output.mode}
+                onChange={(event) =>
+                  void updateConfig({
+                    ...config,
+                    output: { ...config.output, mode: event.target.value as AppConfig['output']['mode'] },
+                  })
+                }
+              >
                 <option value="transcribe">Transcribe as spoken</option>
                 <option value="translateEnglish">Translate speech to English</option>
               </select>
@@ -161,7 +226,12 @@ export function SettingsPage(): JSX.Element {
             </div>
             <label>
               Mode
-              <select value={config.activationMode} onChange={(event) => void updateConfig({ ...config, activationMode: event.target.value as AppConfig["activationMode"] })}>
+              <select
+                value={config.activationMode}
+                onChange={(event) =>
+                  void updateConfig({ ...config, activationMode: event.target.value as AppConfig['activationMode'] })
+                }
+              >
                 <option value="toggle">Toggle hotkey</option>
                 <option value="pushToTalk">Push to talk</option>
               </select>
@@ -170,15 +240,15 @@ export function SettingsPage(): JSX.Element {
               Global hotkey
               <input
                 aria-label="Global hotkey"
-                className={capturingHotkey ? "hotkey-input recording-hotkey" : "hotkey-input"}
-                value={capturingHotkey ? "Press shortcut..." : config.hotkey}
+                className={capturingHotkey ? 'hotkey-input recording-hotkey' : 'hotkey-input'}
+                value={capturingHotkey ? 'Press shortcut...' : config.hotkey}
                 readOnly
                 onFocus={() => setCapturingHotkey(true)}
                 onBlur={() => setCapturingHotkey(false)}
                 onKeyDown={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
-                  if (event.key === "Escape") {
+                  if (event.key === 'Escape') {
                     event.currentTarget.blur();
                     return;
                   }
@@ -200,7 +270,12 @@ export function SettingsPage(): JSX.Element {
             </div>
             <label>
               Input device
-              <select value={config.audio.deviceId} onChange={(event) => void updateConfig({ ...config, audio: { ...config.audio, deviceId: event.target.value } })}>
+              <select
+                value={config.audio.deviceId}
+                onChange={(event) =>
+                  void updateConfig({ ...config, audio: { ...config.audio, deviceId: event.target.value } })
+                }
+              >
                 <option value="">System default</option>
                 {devices.map((device) => (
                   <option key={device.deviceId} value={device.deviceId}>
@@ -213,7 +288,9 @@ export function SettingsPage(): JSX.Element {
               <input
                 type="checkbox"
                 checked={config.audio.captureDesktop}
-                onChange={(event) => void updateConfig({ ...config, audio: { ...config.audio, captureDesktop: event.target.checked } })}
+                onChange={(event) =>
+                  void updateConfig({ ...config, audio: { ...config.audio, captureDesktop: event.target.checked } })
+                }
               />
               <span>Include desktop audio when recording</span>
               <Mic size={17} />
@@ -222,9 +299,11 @@ export function SettingsPage(): JSX.Element {
               <input
                 type="checkbox"
                 checked={config.audio.muted}
-                onChange={(event) => void updateConfig({ ...config, audio: { ...config.audio, muted: event.target.checked } })}
+                onChange={(event) =>
+                  void updateConfig({ ...config, audio: { ...config.audio, muted: event.target.checked } })
+                }
               />
-              <span>{config.audio.muted ? "Voicy microphone muted" : "Voicy microphone enabled"}</span>
+              <span>{config.audio.muted ? 'Voicy microphone muted' : 'Voicy microphone enabled'}</span>
               {config.audio.muted ? <MicOff size={17} /> : <Mic size={17} />}
             </label>
             <button className="secondary-button" type="button" onClick={() => void refreshDevices()}>
@@ -233,7 +312,7 @@ export function SettingsPage(): JSX.Element {
             </button>
             <div className="saved-row">
               <Check size={16} />
-              <span>{saved ? "Settings saved" : "Changes apply immediately"}</span>
+              <span>{saved ? 'Settings saved' : 'Changes apply immediately'}</span>
             </div>
           </section>
         </div>
@@ -243,19 +322,48 @@ export function SettingsPage(): JSX.Element {
             <FileText size={18} />
             <h2>Voice Recordings</h2>
           </div>
-          <div className="recording-list">
+          <div className="recording-list virtual-list" ref={recordingsViewport}>
             {recordings.length ? (
-              recordings.map((recording) => (
-                <div className="recording-row" key={recording.id}>
-                  <div>
-                    <strong>{recording.name}</strong>
-                    <span>{new Date(recording.createdAt).toLocaleString()} · {Math.max(1, Math.round(recording.sizeBytes / 1024))} KB</span>
-                  </div>
-                  <button className="icon-button" type="button" onClick={() => void copyRecording(recording.id)} title="Copy contents">
-                    {copiedRecording === recording.id ? <Check size={17} /> : <Clipboard size={17} />}
-                  </button>
-                </div>
-              ))
+              <div className="virtual-list-canvas" style={{ height: recordingsVirtualizer.getTotalSize() }}>
+                {recordingsVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const recording = recordings[virtualRow.index];
+                  return (
+                    <div
+                      className="virtual-list-row"
+                      data-index={virtualRow.index}
+                      ref={recordingsVirtualizer.measureElement}
+                      style={{ transform: `translateY(${virtualRow.start}px)` }}
+                      key={recording.id}
+                    >
+                      <div className="recording-row">
+                        <div>
+                          <strong>{recording.name}</strong>
+                          <span>
+                            {new Date(recording.createdAt).toLocaleString()} ·{' '}
+                            {Math.max(1, Math.round(recording.sizeBytes / 1024))} KB
+                          </span>
+                        </div>
+                        <button
+                          className="icon-button"
+                          type="button"
+                          onClick={() => void copyRecording(recording.id)}
+                          title="Copy contents"
+                        >
+                          {copiedRecording === recording.id ? <Check size={17} /> : <Clipboard size={17} />}
+                        </button>
+                        <button
+                          className="icon-button"
+                          type="button"
+                          onClick={() => void window.voicy.showInFolder(recording.path)}
+                          title="Show in folder"
+                        >
+                          <FolderOpen size={17} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
               <div className="empty-recordings">
                 <FileText size={18} />
@@ -274,8 +382,84 @@ export function SettingsPage(): JSX.Element {
             <HardDrive size={18} />
             <h2>Local Model</h2>
           </div>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={config.local.streamingEnabled}
+              onChange={(event) =>
+                void updateConfig({ ...config, local: { ...config.local, streamingEnabled: event.target.checked } })
+              }
+            />
+            <span>Show live partial words while I speak</span>
+            <Mic size={17} />
+          </label>
           <label>
-            whisper.cpp model
+            Live partial model
+            <select
+              value={config.local.liveModelId}
+              disabled={!config.local.streamingEnabled}
+              onChange={(event) => {
+                const liveModelId = event.target.value;
+                void updateConfig({ ...config, local: { ...config.local, liveModelId } });
+                void refreshLiveModelStatus(liveModelId);
+              }}
+            >
+              {models.map((model) => (
+                <option key={model.id} value={model.id}>
+                  {model.label} · {model.disk}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="model-meta">
+            <span>{selectedLiveModel?.multilingual ? 'Multilingual' : 'English only'}</span>
+            <span>{liveModelStatus?.downloaded ? 'Live model ready' : 'Live model not downloaded'}</span>
+          </div>
+          <div className="button-row">
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => void downloadLiveModel()}
+              disabled={!config.local.streamingEnabled || progress?.state === 'downloading'}
+            >
+              {liveModelStatus?.downloaded ? <Check size={17} /> : <Download size={17} />}
+              <span>{liveModelStatus?.downloaded ? 'Live model downloaded' : 'Download live model'}</span>
+            </button>
+          </div>
+          <label>
+            Live update interval
+            <select
+              value={config.local.partialIntervalMs}
+              disabled={!config.local.streamingEnabled}
+              onChange={(event) =>
+                void updateConfig({
+                  ...config,
+                  local: { ...config.local, partialIntervalMs: Number(event.target.value) },
+                })
+              }
+            >
+              <option value={300}>Fast · 300 ms</option>
+              <option value={450}>Balanced · 450 ms</option>
+              <option value={700}>Efficient · 700 ms</option>
+            </select>
+          </label>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={config.local.accurateFinalPass}
+              onChange={(event) =>
+                void updateConfig({ ...config, local: { ...config.local, accurateFinalPass: event.target.checked } })
+              }
+            />
+            <span>Refine the finished recording with the final model</span>
+            <Check size={17} />
+          </label>
+          <div className="hint">
+            The live model stays loaded for fast partial text. At stop, the final model replaces it with the more
+            accurate transcript. If the live model is missing, Voicy temporarily uses the downloaded final model.
+          </div>
+          <label>
+            Final accuracy model
             <select
               value={config.local.modelId}
               onChange={(event) => {
@@ -292,14 +476,19 @@ export function SettingsPage(): JSX.Element {
             </select>
           </label>
           <div className="model-meta">
-            <span>{selectedModel?.multilingual ? "Multilingual" : "English only"}</span>
+            <span>{selectedModel?.multilingual ? 'Multilingual' : 'English only'}</span>
             {selectedModel?.quantized ? <span>Quantized</span> : null}
             {selectedModel?.diarization ? <span>Diarization</span> : null}
-            <span>{modelStatus?.downloaded ? "Downloaded" : "Not downloaded"}</span>
+            <span>{modelStatus?.downloaded ? 'Downloaded' : 'Not downloaded'}</span>
           </div>
           <label>
             Spoken language
-            <select value={config.local.language} onChange={(event) => void updateConfig({ ...config, local: { ...config.local, language: event.target.value } })}>
+            <select
+              value={config.local.language}
+              onChange={(event) =>
+                void updateConfig({ ...config, local: { ...config.local, language: event.target.value } })
+              }
+            >
               <option value="auto">Auto detect</option>
               <option value="en">English</option>
               <option value="ru">Russian</option>
@@ -329,8 +518,8 @@ export function SettingsPage(): JSX.Element {
                   ...config,
                   local: {
                     ...config.local,
-                    threads: Math.max(1, Math.min(32, Number(event.target.value) || 1))
-                  }
+                    threads: Math.max(1, Math.min(32, Number(event.target.value) || 1)),
+                  },
                 })
               }
             />
@@ -339,7 +528,9 @@ export function SettingsPage(): JSX.Element {
             <input
               type="checkbox"
               checked={config.local.useGpu}
-              onChange={(event) => void updateConfig({ ...config, local: { ...config.local, useGpu: event.target.checked } })}
+              onChange={(event) =>
+                void updateConfig({ ...config, local: { ...config.local, useGpu: event.target.checked } })
+              }
             />
             <span>Use GPU when the selected whisper-cli.exe supports it</span>
             <HardDrive size={17} />
@@ -348,15 +539,23 @@ export function SettingsPage(): JSX.Element {
             <input
               type="checkbox"
               checked={config.local.flashAttention}
-              onChange={(event) => void updateConfig({ ...config, local: { ...config.local, flashAttention: event.target.checked } })}
+              onChange={(event) =>
+                void updateConfig({ ...config, local: { ...config.local, flashAttention: event.target.checked } })
+              }
             />
             <span>Enable flash attention</span>
             <Check size={17} />
           </label>
-          <div className="hint">For faster local transcription, use Large v3 Turbo, a Q5 model, or a smaller model. Large v1 is accurate but slow on CPU.</div>
+          <div className="hint">
+            For faster local transcription, use Large v3 Turbo, a Q5 model, or a smaller model. Large v1 is accurate but
+            slow on CPU.
+          </div>
           <div className="gpu-note">
             <strong>RTX 3090 setup</strong>
-            <span>For NVIDIA acceleration, choose a whisper-cli.exe built with CUDA support. The official whisper.cpp build flag is GGML_CUDA=1.</span>
+            <span>
+              For NVIDIA acceleration, choose a whisper-cli.exe built with CUDA support. The official whisper.cpp build
+              flag is GGML_CUDA=1.
+            </span>
             <code>cmake -B build -DGGML_CUDA=1</code>
             <code>cmake --build build -j --config Release</code>
           </div>
@@ -365,11 +564,20 @@ export function SettingsPage(): JSX.Element {
             <code>{modelStatus?.path ?? `${modelFolder}\\ggml-${config.local.modelId}.bin`}</code>
           </div>
           <div className="button-row">
-            <button className="primary-button" type="button" onClick={() => void downloadSelectedModel()} disabled={progress?.state === "downloading"}>
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => void downloadSelectedModel()}
+              disabled={progress?.state === 'downloading'}
+            >
               {modelStatus?.downloaded ? <Check size={17} /> : <Download size={17} />}
-              <span>{modelStatus?.downloaded ? "Use this local model" : "Download selected model"}</span>
+              <span>{modelStatus?.downloaded ? 'Use this local model' : 'Download selected model'}</span>
             </button>
-            <button className="secondary-button compact-button" type="button" onClick={() => void window.voicy.revealModelFolder()}>
+            <button
+              className="secondary-button compact-button"
+              type="button"
+              onClick={() => void window.voicy.revealModelFolder()}
+            >
               <FolderOpen size={17} />
               <span>Reveal folder</span>
             </button>
@@ -379,22 +587,46 @@ export function SettingsPage(): JSX.Element {
               <div className="progress-bar">
                 <span style={{ width: `${progress.percent ?? 8}%` }} />
               </div>
-              <small>{progress.message ?? `${progress.state}${progress.percent ? ` · ${progress.percent}%` : ""}`}</small>
+              <small>
+                {progress.message ?? `${progress.state}${progress.percent ? ` · ${progress.percent}%` : ''}`}
+              </small>
             </div>
           ) : null}
           <label>
             whisper.cpp runtime
             <div className="runtime-card">
               <div>
-                <strong>{runtimeStatus?.downloaded ? "whisper-cli.exe installed" : "whisper-cli.exe missing"}</strong>
-                <code>{runtimeStatus?.executablePath ?? "Loading runtime path..."}</code>
+                <strong>
+                  {runtimeStatus?.downloaded && runtimeStatus.streamingAvailable
+                    ? 'Batch and live runtime installed'
+                    : runtimeStatus?.downloaded
+                      ? 'Batch runtime installed; live server missing'
+                      : 'whisper.cpp runtime missing'}
+                </strong>
+                <code>{runtimeStatus?.executablePath ?? 'Loading runtime path...'}</code>
+                {runtimeStatus?.serverExecutablePath ? <code>{runtimeStatus.serverExecutablePath}</code> : null}
               </div>
               <div className="button-row">
-                <button className="primary-button" type="button" onClick={() => void installRuntime()} disabled={progress?.modelId === "whisper-runtime" && progress.state === "downloading"}>
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={() => void installRuntime()}
+                  disabled={progress?.modelId === 'whisper-runtime' && progress.state === 'downloading'}
+                >
                   {runtimeStatus?.downloaded ? <Check size={17} /> : <Download size={17} />}
-                  <span>{runtimeStatus?.downloaded ? "Use installed runtime" : "Download whisper.cpp runtime"}</span>
+                  <span>
+                    {runtimeStatus?.downloaded && runtimeStatus.streamingAvailable
+                      ? 'Use installed runtime'
+                      : runtimeStatus?.downloaded
+                        ? 'Repair live runtime'
+                        : 'Download whisper.cpp runtime'}
+                  </span>
                 </button>
-                <button className="secondary-button compact-button" type="button" onClick={() => void window.voicy.revealRuntimeFolder()}>
+                <button
+                  className="secondary-button compact-button"
+                  type="button"
+                  onClick={() => void window.voicy.revealRuntimeFolder()}
+                >
                   <FolderOpen size={17} />
                   <span>Reveal runtime</span>
                 </button>
@@ -406,54 +638,63 @@ export function SettingsPage(): JSX.Element {
             <div className="inline-field">
               <input
                 value={config.local.whisperExecutablePath}
-                placeholder={runtimeStatus?.executablePath ?? "whisper-cli.exe or full path"}
-                onChange={(event) => void updateConfig({ ...config, local: { ...config.local, whisperExecutablePath: event.target.value } })}
+                placeholder={runtimeStatus?.executablePath ?? 'whisper-cli.exe or full path'}
+                onChange={(event) =>
+                  void updateConfig({
+                    ...config,
+                    local: { ...config.local, whisperExecutablePath: event.target.value },
+                  })
+                }
               />
-              <button type="button" className="icon-button" onClick={() => void pickExecutable()} title="Choose whisper-cli.exe">
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => void pickExecutable()}
+                title="Choose whisper-cli.exe"
+              >
                 <FolderOpen size={17} />
               </button>
             </div>
           </label>
         </section>
       </section>
-
     </main>
   );
 }
 
 function formatHotkey(event: KeyboardEvent<HTMLInputElement>): string {
   const key = normalizeShortcutKey(event.key);
-  if (!key) return "";
+  if (!key) return '';
 
   const parts: string[] = [];
-  if (event.ctrlKey || event.metaKey) parts.push("CommandOrControl");
-  if (event.altKey) parts.push("Alt");
-  if (event.shiftKey) parts.push("Shift");
+  if (event.ctrlKey || event.metaKey) parts.push('CommandOrControl');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
   parts.push(key);
-  return parts.join("+");
+  return parts.join('+');
 }
 
 function normalizeShortcutKey(key: string): string {
-  if (["Control", "Shift", "Alt", "Meta", "Dead", "Escape"].includes(key)) return "";
-  if (key === " ") return "Space";
+  if (['Control', 'Shift', 'Alt', 'Meta', 'Dead', 'Escape'].includes(key)) return '';
+  if (key === ' ') return 'Space';
   if (/^[a-z]$/i.test(key)) return key.toUpperCase();
   if (/^\d$/.test(key)) return key;
   const namedKeys: Record<string, string> = {
-    ArrowUp: "Up",
-    ArrowDown: "Down",
-    ArrowLeft: "Left",
-    ArrowRight: "Right",
-    Backspace: "Backspace",
-    Delete: "Delete",
-    Enter: "Enter",
-    Home: "Home",
-    End: "End",
-    PageUp: "PageUp",
-    PageDown: "PageDown",
-    Tab: "Tab",
-    Insert: "Insert"
+    ArrowUp: 'Up',
+    ArrowDown: 'Down',
+    ArrowLeft: 'Left',
+    ArrowRight: 'Right',
+    Backspace: 'Backspace',
+    Delete: 'Delete',
+    Enter: 'Enter',
+    Home: 'Home',
+    End: 'End',
+    PageUp: 'PageUp',
+    PageDown: 'PageDown',
+    Tab: 'Tab',
+    Insert: 'Insert',
   };
   if (namedKeys[key]) return namedKeys[key];
   if (/^F([1-9]|1[0-9]|2[0-4])$/.test(key)) return key;
-  return "";
+  return '';
 }

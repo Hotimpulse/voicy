@@ -8,26 +8,35 @@
   "type": "module",
   "scripts": {
     "dev": "electron-vite dev",
+    "format": "prettier --write --ignore-unknown .",
+    "lint": "prettier --check --ignore-unknown .",
     "test": "vitest run",
     "build": "tsc --noEmit && electron-vite build",
     "dist:win": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never --config.directories.output=release-local",
     "dist:win:release": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^5.0.4",
-    "electron-vite": "^4.0.0",
+    "@tanstack/react-query": "^5.101.4",
+    "@tanstack/react-virtual": "^3.14.9",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "ws": "^8.21.0"
+    "sql.js": "^1.14.1",
+    "ws": "^8.21.0",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
+    "@types/sql.js": "^1.4.11",
     "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^5.0.4",
     "electron": "^33.3.1",
     "electron-builder": "^25.1.8",
+    "electron-vite": "^4.0.0",
+    "prettier": "^3.9.6",
+    "sass": "^1.102.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",
     "vitest": "^4.1.10"
@@ -47,6 +56,18 @@
       {
         "from": "resources/f5_tts_worker.py",
         "to": "f5_tts_worker.py"
+      },
+      {
+        "from": "resources/rmbg_worker.py",
+        "to": "rmbg_worker.py"
+      },
+      {
+        "from": "resources/rmbg-requirements.txt",
+        "to": "rmbg-requirements.txt"
+      },
+      {
+        "from": "resources/voicy-update.ps1",
+        "to": "voicy-update.ps1"
       }
     ],
     "win": {
