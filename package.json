@@ -6,6 +6,10 @@
   "private": true,
   "main": "out/main/index.js",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hotimpulse/voicy.git"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "format": "prettier --write --ignore-unknown .",
@@ -13,11 +17,13 @@
     "test": "vitest run",
     "build": "tsc --noEmit && electron-vite build",
     "dist:win": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never --config.directories.output=release-local",
-    "dist:win:release": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never"
+    "dist:win:release": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never",
+    "dist:mac:release": "npm run build && electron-builder --mac dmg zip --universal --publish=never"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-virtual": "^3.14.9",
+    "electron-updater": "^6.8.9",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -44,6 +50,12 @@
   "build": {
     "appId": "app.voicy.desktop",
     "productName": "Voicy",
+    "publish": {
+      "provider": "github",
+      "owner": "Hotimpulse",
+      "repo": "voicy",
+      "releaseType": "release"
+    },
     "directories": {
       "output": "release"
     },
@@ -64,10 +76,6 @@
       {
         "from": "resources/rmbg-requirements.txt",
         "to": "rmbg-requirements.txt"
-      },
-      {
-        "from": "resources/voicy-update.ps1",
-        "to": "voicy-update.ps1"
       }
     ],
     "win": {
@@ -77,6 +85,20 @@
       ],
       "signAndEditExecutable": false,
       "artifactName": "${productName}-${version}-Setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Voicy uses the microphone to transcribe dictation.",
+        "NSScreenCaptureUsageDescription": "Voicy uses screen capture when desktop audio is enabled."
+      },
+      "artifactName": "${productName}-${version}-mac.${ext}"
     },
     "nsis": {
       "oneClick": false,

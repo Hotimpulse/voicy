@@ -42,6 +42,13 @@ The unsigned Windows installer is emitted to:
 release\Voicy-0.1.0-Setup.exe
 ```
 
+## Publish releases and update installed users
+
+Push a tag such as `v0.2.0` after updating the matching `package.json` version. GitHub Actions builds the Windows and
+macOS installers, attaches the updater metadata to a published GitHub Release, and makes the upper-right download
+arrow update installed users. See [docs/RELEASING.md](docs/RELEASING.md) for the release checklist and macOS signing
+requirements.
+
 ## First launch: local dictation
 
 Open **Settings** and:

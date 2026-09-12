@@ -1,4 +1,4 @@
-import { BrowserWindow, screen, shell } from 'electron';
+import { app, BrowserWindow, screen, shell } from 'electron';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { ConfigStore } from '../config/configStore';
@@ -44,6 +44,7 @@ export class WindowManager {
       alwaysOnTop: true,
       resizable: false,
       skipTaskbar: true,
+      icon: getVoicyWindowIcon(),
       // The card must never take focus away from the text field that the user
       // planted the caret in before starting dictation.
       focusable: false,
@@ -97,6 +98,7 @@ export class WindowManager {
       minHeight: 620,
       title: 'Voicy Settings',
       backgroundColor: '#0f1117',
+      icon: getVoicyWindowIcon(),
       autoHideMenuBar: true,
       show,
       webPreferences: {
@@ -277,6 +279,10 @@ export class WindowManager {
     const [x, y] = this.overlayWindow.getPosition();
     await this.configStore.patch({ key: 'overlay', value: { x, y } });
   }
+}
+
+function getVoicyWindowIcon(): string | undefined {
+  return process.platform === 'win32' ? join(app.getAppPath(), 'build', 'icon.ico') : undefined;
 }
 
 function isApprovedExternalUrl(value: string): boolean {

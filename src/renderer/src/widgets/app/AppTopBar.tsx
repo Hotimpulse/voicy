@@ -126,8 +126,7 @@ export function AppTopBar({ activeView, state }: AppTopBarProps): JSX.Element {
 function getUpdateLabel(status: UpdateStatus | undefined): string {
   if (!status || status.state === 'checking') return 'Checking for Voicy updates';
   if (status.state === 'updating') return 'Updating Voicy';
-  if (status.state === 'available')
-    return `Update Voicy to ${status.latestCommit?.slice(0, 7) ?? 'the latest version'}`;
+  if (status.state === 'available') return `Download Voicy ${status.latestVersion ?? 'the latest version'}`;
   if (status.state === 'error') return `${status.message} · Click to retry`;
   return 'Voicy is up to date · Click to check again';
 }

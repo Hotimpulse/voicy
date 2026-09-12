@@ -1,30 +1,15 @@
 import { app } from 'electron';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { spawn, type ChildProcess } from 'node:child_process';
+import electronUpdater from 'electron-updater';
 import type { UpdateStatus } from '../../shared/types';
 
-declare const __VOICY_BUILD_COMMIT__: string;
-
-const REPOSITORY_URL = 'https://github.com/Hotimpulse/voicy.git';
-const BRANCH = 'main';
-const COMMITS_API_URL = 'https://api.github.com/repos/Hotimpulse/voicy/commits/main';
-const CURRENT_COMMIT = __VOICY_BUILD_COMMIT__;
-
-interface GitHubCommitResponse {
-  sha?: unknown;
-  commit?: {
-    author?: {
-      date?: unknown;
-    };
-  };
-}
+const { autoUpdater } = electronUpdater;
+const CURRENT_VERSION = app.getVersion();
 
 export class UpdateService {
   private status: UpdateStatus = {
-    state: 'checking',
-    currentCommit: CURRENT_COMMIT,
-    message: 'Checking for updates…',
+    state: app.isPackaged ? 'checking' : 'current',
+    currentVersion: CURRENT_VERSION,
+    message: app.isPackaged ? 'Checking GitHub Releases…' : 'Updates are available in the installed app.',
   };
   private checkPromise?: Promise<UpdateStatus>;
   private updateStarted = false;
@@ -32,17 +17,81 @@ export class UpdateService {
   constructor(
     private readonly onStatus: (status: UpdateStatus) => void,
     private readonly prepareForUpdate: () => void
-  ) {}
+  ) {
+    // The arrow is the user's consent to download and install. The updater
+    // still verifies the release metadata/checksum before running the installer.
+    autoUpdater.autoDownload = false;
+    autoUpdater.autoInstallOnAppQuit = false;
+    autoUpdater.autoRunAppAfterInstall = true;
+    autoUpdater.disableWebInstaller = true;
+    autoUpdater.on('checking-for-update', () => {
+      this.setStatus({ state: 'checking', progress: undefined, message: 'Checking GitHub Releases…' });
+    });
+    autoUpdater.on('update-available', (info) => {
+      this.setStatus({
+        state: 'available',
+        latestVersion: info.version,
+        latestDate: info.releaseDate,
+        progress: undefined,
+        message: `Voicy ${info.version} is available`,
+      });
+    });
+    autoUpdater.on('update-not-available', () => {
+      this.setStatus({
+        state: 'current',
+        latestVersion: undefined,
+        latestDate: undefined,
+        progress: undefined,
+        message: 'Voicy is up to date',
+      });
+    });
+    autoUpdater.on('download-progress', (progress) => {
+      const percent = Number.isFinite(progress.percent) ? Math.round(progress.percent) : undefined;
+      this.setStatus({
+        state: 'updating',
+        progress: percent,
+        message: percent === undefined ? 'Downloading Voicy update…' : `Downloading Voicy update… ${percent}%`,
+      });
+    });
+    autoUpdater.on('update-downloaded', (info) => {
+      this.setStatus({
+        state: 'updating',
+        latestVersion: info.version,
+        latestDate: info.releaseDate,
+        progress: 100,
+        message: `Installing Voicy ${info.version}…`,
+      });
+    });
+    autoUpdater.on('update-cancelled', (info) => {
+      this.updateStarted = false;
+      this.setStatus({
+        state: 'available',
+        latestVersion: info.version,
+        message: `Voicy ${info.version} is ready to download`,
+        progress: undefined,
+      });
+    });
+    autoUpdater.on('error', (error) => {
+      this.setError(error);
+    });
+  }
 
   getStatus(): UpdateStatus {
     return this.status;
   }
 
   async check(): Promise<UpdateStatus> {
-    if (this.status.state === 'updating') return this.status;
+    if (this.updateStarted) return this.status;
+    if (!app.isPackaged) {
+      return this.setStatus({
+        state: 'current',
+        progress: undefined,
+        message: 'Updates are available in the installed app.',
+      });
+    }
     if (this.checkPromise) return this.checkPromise;
 
-    this.checkPromise = this.checkLatest().finally(() => {
+    this.checkPromise = this.performCheck().finally(() => {
       this.checkPromise = undefined;
     });
     return this.checkPromise;
@@ -53,130 +102,66 @@ export class UpdateService {
     if (!app.isPackaged) {
       return this.setStatus({
         state: 'error',
-        message:
-          'Updates are available from the installed Voicy app only. Build or install a release to test the updater.',
+        message: 'Updates are available from the installed Voicy app only.',
       });
     }
 
     const latest = this.status.state === 'available' ? this.status : await this.check();
-    if (latest.state !== 'available' || !latest.latestCommit) return latest;
-
-    const scriptPath = app.isPackaged
-      ? join(process.resourcesPath, 'voicy-update.ps1')
-      : join(app.getAppPath(), 'resources', 'voicy-update.ps1');
-    if (!existsSync(scriptPath)) {
-      return this.setStatus({
-        state: 'error',
-        message: 'The Voicy updater is not included in this build. Install the latest installer first.',
-      });
-    }
+    if (latest.state !== 'available' || !latest.latestVersion) return latest;
 
     this.updateStarted = true;
-    const repoPath = app.isPackaged ? join(app.getPath('userData'), 'update-source') : app.getAppPath();
-    const executablePath = app.isPackaged ? app.getPath('exe') : '';
-    const updateStatus = this.setStatus({
+    this.setStatus({
       state: 'updating',
-      latestCommit: latest.latestCommit,
-      latestDate: latest.latestDate,
-      message: 'Preparing the Voicy update…',
+      progress: 0,
+      message: `Downloading Voicy ${latest.latestVersion}…`,
     });
 
     try {
-      const updater = await spawnUpdater(
-        'powershell.exe',
-        [
-          '-NoLogo',
-          '-NoProfile',
-          '-ExecutionPolicy',
-          'Bypass',
-          '-File',
-          scriptPath,
-          '-RepoUrl',
-          REPOSITORY_URL,
-          '-Branch',
-          BRANCH,
-          '-RepoPath',
-          repoPath,
-          '-ParentPid',
-          String(process.pid),
-          '-ExpectedCommit',
-          latest.latestCommit,
-          '-AppExePath',
-          executablePath,
-        ],
-        { detached: true, stdio: 'ignore', windowsHide: true }
-      );
-      updater.unref();
-      this.prepareForUpdate();
-      app.quit();
-      return updateStatus;
-    } catch (error) {
-      this.updateStarted = false;
-      return this.setStatus({
-        state: 'error',
-        message:
-          error instanceof Error
-            ? `Could not start the Voicy updater: ${error.message}`
-            : 'Could not start the Voicy updater.',
+      await autoUpdater.downloadUpdate();
+      this.setStatus({
+        state: 'updating',
+        progress: 100,
+        message: `Installing Voicy ${latest.latestVersion}…`,
       });
+      this.prepareForUpdate();
+      // NSIS replaces the Windows installation; Squirrel.Mac applies the
+      // staged update when the app restarts. Both platforms relaunch here.
+      autoUpdater.quitAndInstall(true, true);
+      return this.status;
+    } catch (error) {
+      return this.setError(error);
     }
   }
 
-  private async checkLatest(): Promise<UpdateStatus> {
-    this.setStatus({ state: 'checking', message: 'Checking GitHub for updates…' });
+  private async performCheck(): Promise<UpdateStatus> {
+    this.setStatus({ state: 'checking', progress: undefined, message: 'Checking GitHub Releases…' });
 
     try {
-      const response = await fetch(COMMITS_API_URL, {
-        headers: {
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'Voicy Update Checker',
-        },
-      });
-      if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
-
-      const payload = (await response.json()) as GitHubCommitResponse;
-      const latestCommit = typeof payload.sha === 'string' ? payload.sha : '';
-      if (!/^[a-f0-9]{40}$/i.test(latestCommit)) throw new Error('GitHub did not return a full commit SHA');
-
-      const latestDate = payload.commit?.author?.date;
-      const isCurrent = CURRENT_COMMIT !== 'unknown' && CURRENT_COMMIT === latestCommit;
-      return this.setStatus({
-        state: isCurrent ? 'current' : 'available',
-        latestCommit,
-        latestDate: typeof latestDate === 'string' ? latestDate : undefined,
-        message: isCurrent ? 'Voicy is up to date' : 'A newer Voicy version is available',
-      });
+      const result = await autoUpdater.checkForUpdates();
+      if (!result) {
+        return this.setStatus({
+          state: 'current',
+          message: 'Release updates are not configured for this build.',
+        });
+      }
+      return this.status;
     } catch (error) {
-      return this.setStatus({
-        state: 'error',
-        message: error instanceof Error ? `Update check failed: ${error.message}` : 'Update check failed.',
-      });
+      return this.setError(error);
     }
   }
 
-  private setStatus(
-    next: Omit<UpdateStatus, 'currentCommit'> & Partial<Pick<UpdateStatus, 'currentCommit'>>
-  ): UpdateStatus {
-    this.status = { ...this.status, ...next, currentCommit: CURRENT_COMMIT };
+  private setError(error: unknown): UpdateStatus {
+    this.updateStarted = false;
+    return this.setStatus({
+      state: 'error',
+      progress: undefined,
+      message: error instanceof Error ? `Update failed: ${error.message}` : 'Update failed.',
+    });
+  }
+
+  private setStatus(next: Partial<UpdateStatus> & Pick<UpdateStatus, 'state' | 'message'>): UpdateStatus {
+    this.status = { ...this.status, ...next, currentVersion: CURRENT_VERSION };
     this.onStatus(this.status);
     return this.status;
   }
-}
-
-function spawnUpdater(command: string, args: string[], options: Parameters<typeof spawn>[2]): Promise<ChildProcess> {
-  return new Promise<ChildProcess>((resolve, reject) => {
-    let settled = false;
-    const child = spawn(command, args, options);
-    child.once('spawn', () => {
-      settled = true;
-      resolve(child);
-    });
-    child.once('error', (error) => {
-      if (settled) {
-        console.error('Voicy updater failed after launch', error);
-        return;
-      }
-      reject(error);
-    });
-  });
 }

@@ -400,8 +400,9 @@ export type UpdateState = 'checking' | 'current' | 'available' | 'updating' | 'e
 
 export interface UpdateStatus {
   state: UpdateState;
-  currentCommit: string;
-  latestCommit?: string;
+  currentVersion: string;
+  latestVersion?: string;
   latestDate?: string;
+  progress?: number;
   message: string;
 }
