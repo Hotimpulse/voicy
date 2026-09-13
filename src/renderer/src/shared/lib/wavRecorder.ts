@@ -41,7 +41,14 @@ export class WavRecorder {
       const source = this.context.createMediaStreamSource(destination.stream);
       this.captureSource = source;
       if (this.context.audioWorklet) {
-        await this.connectAudioWorklet(source, onLevel, onChunk);
+        try {
+          await this.connectAudioWorklet(source, onLevel, onChunk);
+        } catch {
+          // Packaged Chromium builds can reject an in-memory worklet module;
+          // keep microphone capture usable with the proven fallback path.
+          this.releaseAudioWorklet();
+          this.connectScriptProcessor(source, onLevel, onChunk);
+        }
       } else {
         this.connectScriptProcessor(source, onLevel, onChunk);
       }
@@ -52,16 +59,13 @@ export class WavRecorder {
   }
 
   async stop(): Promise<ArrayBuffer> {
-    this.worklet?.disconnect();
-    this.worklet = undefined;
+    this.releaseAudioWorklet();
     this.captureSource?.disconnect();
     this.captureSource = undefined;
     this.processor?.disconnect();
     this.processor = undefined;
     if (this.context && this.context.state !== 'closed') await this.context.close();
     this.context = undefined;
-    if (this.workletUrl) URL.revokeObjectURL(this.workletUrl);
-    this.workletUrl = undefined;
     this.stopTracks();
     const samples = prepareDictationSamples(flatten(this.chunks), this.sampleRate);
     this.chunks = [];
@@ -70,17 +74,21 @@ export class WavRecorder {
   }
 
   private async reset(): Promise<void> {
-    this.worklet?.disconnect();
-    this.worklet = undefined;
+    this.releaseAudioWorklet();
     this.captureSource?.disconnect();
     this.captureSource = undefined;
     this.processor?.disconnect();
     this.processor = undefined;
     if (this.context && this.context.state !== 'closed') await this.context.close().catch(() => undefined);
     this.context = undefined;
+    this.stopTracks();
+  }
+
+  private releaseAudioWorklet(): void {
+    this.worklet?.disconnect();
+    this.worklet = undefined;
     if (this.workletUrl) URL.revokeObjectURL(this.workletUrl);
     this.workletUrl = undefined;
-    this.stopTracks();
   }
 
   private async connectAudioWorklet(

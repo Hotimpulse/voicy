@@ -100,10 +100,3 @@ Voicy stores user data under `%APPDATA%\\Voicy`:
 
 Chat TTS voice references, generated temporary WAV files, transcripts, and optional API credentials are not sent to the
 Voicy project. Do not commit voice recordings, `.env` files, API keys, relay tokens, or model files.
-
-## Before publishing changes
-
-Review `git status --short` and the complete diff before staging. The repository ignores local environments, release
-outputs, credential files, and the `external/` folder so companion projects cannot be added accidentally. If a real
-credential was ever committed, rotate it and remove it from Git history before making the repository public; deleting a
-file in the latest commit alone does not invalidate an exposed secret.
