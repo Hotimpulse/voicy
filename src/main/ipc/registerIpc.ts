@@ -7,6 +7,8 @@ import type { RecordingStore } from '../recordings/recordingStore';
 import type { WhisperRuntimeManager } from '../runtime/whisperRuntimeManager';
 import type { LmStudioSummarizer } from '../summaries/lmStudioSummarizer';
 import type { ChatTtsController } from '../chatTts/chatTtsController';
+import type { VoiceVariantStore } from '../chatTts/voiceVariantStore';
+import type { VoiceReferenceTranscriber } from '../chatTts/voiceReferenceTranscriber';
 import type { VideoRoughCutGenerator } from '../video/videoRoughCutGenerator';
 import type { VideoSubtitleGenerator } from '../video/videoSubtitleGenerator';
 import type { WindowManager } from '../windows/windowManager';
@@ -14,6 +16,7 @@ import type { JobManager } from '../jobs/jobManager';
 import type { ThumbnailSessionStore } from '../thumbnails/thumbnailSessionStore';
 import type { UpdateService } from '../update/updateService';
 import type { DisplayMediaCapturePolicy } from '../media/displayMediaCapture';
+import { generateLocalImage, generateLocalFaces, assertLocalImageModel } from '../thumbnails/localImageGenerator';
 import { generateFaceVariations, generateLocalTitleSuggestions } from '../thumbnails/openAiThumbnailGenerator';
 import { installThumbnailRmbgDependencies, removeThumbnailBackground } from '../thumbnails/rmbgRemover';
 import type {
@@ -22,6 +25,7 @@ import type {
   RoughCutAiSettings,
   RoughCutOptions,
   RoughCutScriptItem,
+  SaveVoiceVariantInput,
   StreamingAudioPayload,
   TranscribeAudioPayload,
   VideoSubtitleOptions,
@@ -41,6 +45,8 @@ interface IpcServices {
   videoRoughCut: VideoRoughCutGenerator;
   musicLoop: MusicLoopGenerator;
   chatTts: ChatTtsController;
+  voiceVariants: VoiceVariantStore;
+  voiceReferenceTranscriber: VoiceReferenceTranscriber;
   jobs: JobManager;
   thumbnails: ThumbnailSessionStore;
   updates: UpdateService;
@@ -59,6 +65,8 @@ export function registerIpc({
   videoRoughCut,
   musicLoop,
   chatTts,
+  voiceVariants,
+  voiceReferenceTranscriber,
   jobs,
   thumbnails,
   updates,
@@ -186,6 +194,13 @@ export function registerIpc({
     });
     return result.canceled ? '' : result.filePaths[0];
   });
+  ipcMain.handle('dialog:pick-qwen-cache', async () => {
+    const result = await dialog.showOpenDialog({
+      title: 'Choose a folder for Qwen3-TTS model files (about 4.5 GB)',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    return result.canceled ? '' : result.filePaths[0];
+  });
   ipcMain.handle('dialog:pick-output-folder', async () => {
     const result = await dialog.showOpenDialog({
       title: 'Choose subtitle output folder',
@@ -219,18 +234,12 @@ export function registerIpc({
   ipcMain.handle('dictation:error', (_, message: string, sessionId?: string) =>
     dictation.setError(assertString(message, 'error message'), sessionId)
   );
-  ipcMain.on('dictation:audio', (_, payload: StreamingAudioPayload) => {
-    try {
-      dictation.pushStreamingAudio(assertStreamingAudioPayload(payload));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Invalid live audio chunk';
-      dictation.setError(
-        message,
-        payload && typeof payload === 'object' ? (payload as Partial<StreamingAudioPayload>).sessionId : undefined
-      );
-    }
-  });
-  ipcMain.handle('dictation:transcribe', (_, payload: TranscribeAudioPayload) => dictation.transcribeAndPaste(payload));
+  ipcMain.handle('dictation:audio', (_, payload: StreamingAudioPayload) =>
+    dictation.pushRecordingAudio(assertStreamingAudioPayload(payload))
+  );
+  ipcMain.handle('dictation:transcribe', (_, payload: TranscribeAudioPayload) =>
+    dictation.transcribeAndPaste({ sessionId: assertString(payload?.sessionId, 'dictation session id') })
+  );
   ipcMain.handle('recordings:list', () => recordings.list());
   ipcMain.handle('recordings:list-all', () => recordings.list(true));
   ipcMain.handle('recordings:copy', async (_, id: string) => {
@@ -383,7 +392,7 @@ export function registerIpc({
   ipcMain.handle('chat-tts:export-voice', async (_, text?: string) => {
     const voiceText = assertString(text, 'voice test text');
     const result = await dialog.showSaveDialog({
-      title: 'Export F5-TTS voice test',
+      title: 'Export Chat TTS voice test',
       defaultPath: 'voicy-voice-test.wav',
       filters: [{ name: 'WAV audio', extensions: ['wav'] }],
     });
@@ -392,6 +401,42 @@ export function registerIpc({
     return chatTts.exportVoice(voiceText, outputPath);
   });
   ipcMain.handle('chat-tts:reconnect', () => chatTts.reconfigure(true));
+  ipcMain.handle('chat-tts:transcribe-reference', (_, audioPath: unknown) =>
+    voiceReferenceTranscriber.transcribe(assertString(audioPath, 'voice recording path'), configStore.get())
+  );
+  ipcMain.handle('chat-tts:list-voices', () => voiceVariants.list());
+  ipcMain.handle('chat-tts:save-voice', async (_, input: SaveVoiceVariantInput) => {
+    if (!input || typeof input !== 'object') throw new Error('Invalid voice variant');
+    const previous = input.id ? (await voiceVariants.list()).find((item) => item.id === input.id) : undefined;
+    const voice = await voiceVariants.save({
+      id: input.id === undefined ? undefined : assertString(input.id, 'voice id'),
+      name: assertString(input.name, 'voice name'),
+      audioPath: assertString(input.audioPath, 'voice recording path'),
+      referenceText: assertString(input.referenceText, 'reference transcript'),
+      speed: input.speed,
+    });
+    const config = await configStore.patch({
+      key: 'chatTts',
+      value: { referenceAudioPath: voice.audioPath, referenceText: voice.referenceText, speed: voice.speed },
+    });
+    if (previous && previous.audioPath !== voice.audioPath)
+      await voiceVariants.pruneUnusedAudio(previous.audioPath).catch(() => undefined);
+    return { voice, config };
+  });
+  ipcMain.handle('chat-tts:load-voice', async (_, id: unknown) => {
+    const voice = await voiceVariants.get(assertString(id, 'voice id'));
+    return configStore.patch({
+      key: 'chatTts',
+      value: { referenceAudioPath: voice.audioPath, referenceText: voice.referenceText, speed: voice.speed },
+    });
+  });
+  ipcMain.handle('chat-tts:delete-voice', async (_, id: unknown) => {
+    const voice = (await voiceVariants.list()).find((item) => item.id === assertString(id, 'voice id'));
+    if (!voice) throw new Error('Saved voice was not found');
+    if (configStore.get().chatTts.referenceAudioPath === voice.audioPath)
+      await configStore.patch({ key: 'chatTts', value: { referenceAudioPath: '', referenceText: '' } });
+    await voiceVariants.remove(voice.id);
+  });
   ipcMain.handle('thumbnail:list', () => thumbnails.list());
   ipcMain.handle('thumbnail:create', () => thumbnails.create());
   ipcMain.handle('thumbnail:save', (_, project) => thumbnails.save(assertThumbnailProject(project)));
@@ -412,7 +457,20 @@ export function registerIpc({
         )
       : generateLocalTitleSuggestions(source);
   });
-  ipcMain.handle('thumbnail:generate-faces', async (_, referenceDataUrl: string) => {
+  ipcMain.handle('thumbnail:generate-image', (_, prompt: unknown, model: unknown) =>
+    jobs.run('thumbnail', 'local-image', ({ signal }) =>
+      generateLocalImage(assertString(prompt, 'prompt'), assertLocalImageModel(model), undefined, signal)
+    )
+  );
+  ipcMain.handle('thumbnail:generate-faces', async (_, referenceDataUrl: string, model: unknown = 'gpt-image-2') => {
+    if (model !== 'gpt-image-2') {
+      const selected = assertLocalImageModel(model);
+      return jobs.run('thumbnail', 'face-variations', ({ signal, update }) =>
+        generateLocalFaces(assertDataUrl(referenceDataUrl), selected, signal, (completed, total) =>
+          update(`Generated ${completed} of ${total} face variations`, Math.round((completed / total) * 100))
+        )
+      );
+    }
     const apiKey = thumbnails.getOpenAiKey();
     if (!apiKey) throw new Error('Add an OpenAI API key in Face studio before generating face variations.');
     return jobs.run('thumbnail', 'face-variations', ({ signal, update }) =>
@@ -440,26 +498,62 @@ export function registerIpc({
   ipcMain.handle('update:check', () => updates.check());
   ipcMain.handle('update:start', () => updates.start());
   ipcMain.handle('overlay:move-by', (_, deltaX: number, deltaY: number) => windows.moveOverlayBy(deltaX, deltaY));
-  ipcMain.handle('app:show-context-menu', () => {
-    Menu.buildFromTemplate([
-      { label: 'Settings', click: () => windows.createSettingsWindow(true) },
-      {
-        label: 'Toggle Voicy card',
-        click: () => {
-          void windows.toggleOverlayWindow();
-        },
-      },
-      { label: 'Video subtitles', click: () => windows.createVideoSubtitlesWindow() },
-      { label: 'Rough cut', click: () => windows.createRoughCutWindow() },
-      { label: 'Music loop', click: () => windows.createMusicLoopWindow() },
-      { label: 'Chat read-aloud', click: () => windows.createChatTtsWindow() },
-      { label: 'Thumbnail', click: () => windows.createThumbnailWindow() },
-      { label: 'Docs', click: () => windows.createDocsWindow() },
-      { label: 'Toggle dictation', click: () => dictation.toggleRecording() },
-      { type: 'separator' },
-      { label: 'Quit', click: () => app.quit() },
-    ]).popup();
-  });
+  ipcMain.handle(
+    'app:show-context-menu',
+    () =>
+      new Promise<void>((resolve, reject) => {
+        let updateAudio = Promise.resolve();
+        Menu.buildFromTemplate([
+          {
+            label: 'Mute microphone',
+            type: 'checkbox',
+            checked: configStore.get().audio.muted,
+            click: (item) => {
+              const muted = item.checked;
+              updateAudio = configStore.patch({ key: 'audio', value: { muted } }).then(() => {
+                if (muted) dictation.stopRecording();
+              });
+              // Keep the pending operation handled until the menu-close callback awaits it.
+              void updateAudio.catch(() => undefined);
+            },
+          },
+          { type: 'separator' },
+          { label: 'Settings', click: () => windows.createSettingsWindow(true) },
+          {
+            label: 'Toggle Voicy card',
+            click: () => {
+              void windows.toggleOverlayWindow();
+            },
+          },
+          {
+            label: 'Video',
+            submenu: [
+              { label: 'Face swap', click: () => windows.createSettingsWindow(true, 'video/face-swap') },
+              { label: 'Rough cut', click: () => windows.createRoughCutWindow() },
+              { label: 'Subtitles', click: () => windows.createVideoSubtitlesWindow() },
+            ],
+          },
+          {
+            label: 'Audio',
+            submenu: [
+              { label: 'Music loop', click: () => windows.createMusicLoopWindow() },
+              { label: 'Sound effects', click: () => windows.createSettingsWindow(true, 'audio/sound-effects') },
+              { label: 'Chat TTS', click: () => windows.createChatTtsWindow() },
+            ],
+          },
+          { label: 'Thumbnail', click: () => windows.createThumbnailWindow() },
+          { label: 'Downloader', click: () => windows.createDownloaderWindow() },
+          { label: 'Docs', click: () => windows.createDocsWindow() },
+          { label: 'Toggle dictation', click: () => dictation.toggleRecording() },
+          { type: 'separator' },
+          { label: 'Quit', click: () => app.quit() },
+        ]).popup({
+          callback: () => {
+            void updateAudio.then(resolve, reject);
+          },
+        });
+      })
+  );
 }
 
 function assertConfigPatch(value: unknown): AppConfigPatch {
@@ -474,6 +568,7 @@ function assertConfigPatch(value: unknown): AppConfigPatch {
     'videoSubtitles',
     'roughCut',
     'musicLoop',
+    'downloader',
     'chatTts',
     'audio',
     'overlay',
@@ -503,12 +598,18 @@ function assertStringOrEmpty(value: unknown, name: string): string {
 }
 
 function assertStreamingAudioPayload(value: unknown): StreamingAudioPayload {
-  assertObject(value, 'live audio chunk');
+  assertObject(value, 'recording audio chunk');
   const payload = value as Partial<StreamingAudioPayload>;
-  if (!(payload.audio instanceof ArrayBuffer)) throw new Error('Invalid live audio data');
-  if (typeof payload.sampleRate !== 'number' || !Number.isFinite(payload.sampleRate))
-    throw new Error('Invalid live audio sample rate');
-  if (payload.audio.byteLength > 2 * 1024 * 1024) throw new Error('Live audio chunk is too large');
+  if (!(payload.audio instanceof ArrayBuffer) || payload.audio.byteLength % 4 !== 0)
+    throw new Error('Invalid recording audio data');
+  if (
+    typeof payload.sampleRate !== 'number' ||
+    !Number.isInteger(payload.sampleRate) ||
+    payload.sampleRate < 8_000 ||
+    payload.sampleRate > 192_000
+  )
+    throw new Error('Invalid recording sample rate');
+  if (payload.audio.byteLength > 2 * 1024 * 1024) throw new Error('Recording audio chunk is too large');
   return {
     audio: payload.audio,
     sampleRate: payload.sampleRate,
@@ -569,6 +670,11 @@ function assertThumbnailProject(value: unknown): import('../../shared/types').Th
     project.height < 64
   )
     throw new Error('Invalid thumbnail dimensions');
+  if (
+    project.imageModel !== undefined &&
+    !['gpt-image-2', 'qwen-image-2.1-int8', 'minimax-h3-image-int8'].includes(project.imageModel)
+  )
+    throw new Error('Invalid image model');
   if (project.layers.length > 100) throw new Error('A thumbnail project cannot contain more than 100 layers');
   const serializedLength = JSON.stringify(value).length;
   if (serializedLength > 45_000_000)
@@ -576,6 +682,14 @@ function assertThumbnailProject(value: unknown): import('../../shared/types').Th
   let imagePayloadLength = 0;
   for (const layer of project.layers) {
     if (!layer || typeof layer !== 'object') throw new Error('Invalid thumbnail layer');
+    if (
+      layer.generation &&
+      (!['gpt-image-2', 'qwen-image-2.1-int8', 'minimax-h3-image-int8'].includes(layer.generation.model) ||
+        typeof layer.generation.prompt !== 'string' ||
+        layer.generation.prompt.length > 2000 ||
+        !Number.isFinite(Date.parse(layer.generation.createdAt)))
+    )
+      throw new Error('Invalid image generation metadata');
     if (layer.imageDataUrl !== undefined) {
       if (typeof layer.imageDataUrl !== 'string' || !/^data:image\/(png|jpe?g|webp);base64,/i.test(layer.imageDataUrl))
         throw new Error('Invalid thumbnail image data');

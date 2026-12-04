@@ -7,16 +7,16 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(4, 8, 18, 0.72);
+  background: rgba(6, 8, 12, 0.72);
   backdrop-filter: blur(7px);
 }
 .modal {
   width: min(510px, 100%);
   padding: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid $border-control;
   border-radius: 16px;
-  color: #f7f8ff;
-  background: #151d36;
+  color: $text-heading;
+  background: $surface-panel;
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
 }
 .modal header {
@@ -38,19 +38,19 @@
   height: $button-height-compact;
   border: 0;
   border-radius: $button-radius;
-  color: #cdd5ec;
-  background: #232d4d;
+  color: $button-secondary-foreground;
+  background: $button-secondary-background;
   cursor: pointer;
 }
 .eyebrow {
-  color: #d96cff;
+  color: $text-muted;
   font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .modal p {
-  color: #aeb9d2;
+  color: $text-secondary;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -62,11 +62,11 @@
   margin: 18px 0;
   padding: 16px;
   overflow: hidden;
-  border: 1px dashed #8064ba;
+  border: 1px dashed $border-control;
   border-radius: 11px;
-  color: #d6c1ff;
+  color: $text-secondary;
   text-align: center;
-  background: #121a31;
+  background: $surface-inset;
   cursor: pointer;
 }
 .dropzone input {
@@ -87,16 +87,16 @@
   align-items: center;
   gap: 8px;
   padding: 8px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid $border-control;
   border-radius: 9px;
-  color: #c4a5ff;
-  background: #10182d;
+  color: $text-muted;
+  background: $surface-inset;
 }
 .keyRow input {
   min-width: 0;
   border: 0;
   outline: 0;
-  color: #eff2ff;
+  color: $text-primary;
   background: transparent;
 }
 .keyRow button {
@@ -104,8 +104,8 @@
   border: 0;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline-compact;
-  color: #fff;
-  background: #7e50d8;
+  color: $button-secondary-foreground;
+  background: $button-secondary-background;
   font-size: $button-font-size;
   font-weight: $button-font-weight;
   cursor: pointer;
@@ -119,11 +119,11 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #aeb9d2;
+  color: $text-secondary;
   font-size: 12px;
 }
 .status svg {
-  color: #86e8b5;
+  color: $accent;
 }
 .generate {
   width: 100%;
@@ -135,8 +135,8 @@
   border: 0;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline;
-  color: #fff;
-  background: linear-gradient(105deg, #ff6955, #a65afa);
+  color: $button-primary-foreground;
+  background: $button-primary-background;
   font-size: $button-font-size;
   font-weight: $button-font-weight;
   cursor: pointer;
@@ -145,11 +145,53 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.modal button:focus-visible {
+  outline: 2px solid $button-focus-ring;
+  outline-offset: 3px;
+}
 .spin {
   animation: spin 1s linear infinite;
 }
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+.imageDialog {
+  padding: 0;
+  border: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: 16px;
+  background: transparent;
+}
+.imageDialog::backdrop {
+  background: rgba(6, 8, 12, 0.72);
+}
+.modelField {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+  color: $text-secondary;
+}
+.modelField select,
+.modelField textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid $border-control;
+  border-radius: 9px;
+  color: $text-primary;
+  background: $surface-inset;
+  font: inherit;
+}
+.modelField select:focus-visible,
+.modelField textarea:focus-visible {
+  outline: 2px solid $button-focus-ring;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
   }
 }

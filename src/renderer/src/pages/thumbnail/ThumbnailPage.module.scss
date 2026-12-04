@@ -1,13 +1,17 @@
 @use '../../app/variables' as *;
 
 .shell {
-  min-height: 100vh;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
   display: grid;
-  grid-template-columns: 250px minmax(560px, 1fr) 370px;
-  gap: 10px;
-  padding: 10px;
-  color: #eaf0ff;
-  background: radial-gradient(circle at 58% -10%, #273365 0, transparent 31%), #080f22;
+  align-items: start;
+  grid-auto-rows: max-content;
+  grid-template-columns: 190px minmax(0, 1fr) 280px;
+  gap: 16px;
+  padding: 16px;
+  color: $text-primary;
+  background: $page-background;
 }
 .main {
   min-width: 0;
@@ -26,7 +30,7 @@
 .eyebrow {
   display: block;
   margin-bottom: 3px;
-  color: #a763ea;
+  color: $text-muted;
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -36,7 +40,7 @@
   width: 280px;
   border: 0;
   outline: 0;
-  color: #fff;
+  color: $text-heading;
   background: transparent;
   font-size: 22px;
   font-weight: 850;
@@ -53,24 +57,25 @@
   justify-content: center;
   gap: $button-gap;
   min-height: $button-height-compact;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid $border-control;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline-compact;
-  color: #eaf0ff;
-  background: #161f3b;
+  color: $button-secondary-foreground;
+  background: $button-secondary-background;
   cursor: pointer;
   font-size: $button-font-size;
   font-weight: $button-font-weight;
 }
 .headerActions .export {
   border: 0;
-  background: linear-gradient(105deg, #ff6955, #a65afa);
+  color: $button-primary-foreground;
+  background: $button-primary-background;
 }
 .templates,
 .assetBar {
-  border: 1px solid rgba(207, 216, 255, 0.11);
+  border: 1px solid $border-default;
   border-radius: 14px;
-  background: #111a31;
+  background: $surface-panel;
 }
 .templates {
   padding: 13px;
@@ -89,7 +94,9 @@
   display: flex;
   gap: 9px;
   margin-top: 10px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
 }
 .templateList button {
   min-width: 112px;
@@ -131,11 +138,11 @@
   align-content: center;
   gap: 4px;
   padding: 8px;
-  border: 1px dashed #55618a;
+  border: 1px dashed $border-control;
   border-radius: 8px;
-  color: #d5d9ed;
+  color: $text-secondary;
   text-align: center;
-  background: #151e38;
+  background: $surface-inset;
   cursor: pointer;
 }
 .assetBar button {
@@ -149,20 +156,20 @@
   font-weight: 800;
 }
 .assetBar small {
-  color: #8d9ab9;
+  color: $text-muted;
   font-size: 10px;
 }
 .inspector {
   min-height: 0;
   overflow: auto;
   padding: 13px;
-  border: 1px solid rgba(207, 216, 255, 0.11);
+  border: 1px solid $border-default;
   border-radius: 14px;
-  background: #111a31;
+  background: $surface-panel;
 }
 .inspector section {
   padding: 12px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid $border-divider;
 }
 .inspector section:first-child {
   padding-top: 0;
@@ -175,17 +182,17 @@
 }
 .sizeGrid button {
   min-height: $button-height-compact;
-  border: 1px solid #3f4968;
+  border: 1px solid $border-control;
   border-radius: $button-radius;
-  color: #c9d0e4;
-  background: #19233f;
+  color: $text-secondary;
+  background: $button-secondary-background;
   cursor: pointer;
 }
 .sizeGrid .activeSize {
-  border-color: #ff6e9f;
-  color: #fff;
-  background: #302047;
-  box-shadow: inset 0 0 0 1px #ff6e9f;
+  border-color: $accent-border;
+  color: $accent;
+  background: $accent-surface;
+  box-shadow: inset 0 0 0 1px $accent-border-muted;
 }
 .customSize {
   display: grid;
@@ -193,18 +200,18 @@
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  color: #8996b7;
+  color: $text-muted;
 }
 .customSize input,
 .inspector textarea,
 .layerEditor input {
   width: 100%;
-  border: 1px solid #3d4769;
+  border: 1px solid $border-control;
   border-radius: 6px;
   outline: 0;
   padding: 8px;
-  color: #f1f3ff;
-  background: #0e162b;
+  color: $text-primary;
+  background: $surface-inset;
 }
 .inspector textarea {
   min-height: 72px;
@@ -222,8 +229,8 @@
   border: 0;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline;
-  color: #fff;
-  background: #8752df;
+  color: $button-primary-foreground;
+  background: $button-primary-background;
   font-size: $button-font-size;
   font-weight: $button-font-weight;
   cursor: pointer;
@@ -244,13 +251,13 @@
   align-items: center;
   gap: 5px;
   overflow: hidden;
-  border: 1px solid #36415f;
+  border: 1px solid $border-control;
   border-radius: $button-radius;
   padding: 4px;
-  color: #cbd3e8;
+  color: $text-secondary;
   font-size: 10px;
   text-align: left;
-  background: #151e36;
+  background: $surface-inset;
   cursor: pointer;
 }
 .titleList button span {
@@ -260,12 +267,13 @@
   width: 18px;
   height: 18px;
   border-radius: 3px;
-  color: #9faac4;
-  background: #283450;
+  color: $text-muted;
+  background: $button-secondary-background;
 }
 .titleList .selectedTitle {
-  border-color: #ff7296;
-  color: #fff;
+  border-color: $accent-border;
+  color: $accent;
+  background: $accent-surface;
 }
 .miniButton {
   min-height: $button-height-compact;
@@ -286,17 +294,17 @@
   align-items: center;
   min-height: $button-height-compact;
   gap: $button-gap;
-  border: 1px solid #33405f;
+  border: 1px solid $border-control;
   border-radius: $button-radius;
   padding: 4px 7px;
-  color: #d8def0;
+  color: $text-primary;
   text-align: left;
-  background: #151e36;
+  background: $surface-inset;
   cursor: pointer;
 }
 .layers .selectedLayer {
-  border-color: #b459f3;
-  background: #292143;
+  border-color: $accent-border-muted;
+  background: $accent-surface;
 }
 .layerIcon {
   display: grid;
@@ -304,12 +312,12 @@
   width: 21px;
   height: 21px;
   border-radius: 4px;
-  color: #f1e2ff;
-  background: #313557;
+  color: $text-secondary;
+  background: $button-secondary-background;
   font-weight: 800;
 }
 .visibility {
-  color: #ae61e9;
+  color: $accent;
 }
 .layerEditor {
   display: grid;
@@ -320,7 +328,7 @@
 .layerEditor label {
   display: grid;
   gap: 3px;
-  color: #91a0bf;
+  color: $text-muted;
   font-size: 10px;
 }
 .layerEditor input {
@@ -332,8 +340,8 @@
   place-items: center;
   border: 0;
   border-radius: $button-radius;
-  color: #ffafa6;
-  background: #39253a;
+  color: $text-danger;
+  background: $surface-danger;
   cursor: pointer;
 }
 .credentials {
@@ -341,7 +349,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #aab6d0;
+  color: $text-secondary;
   font-size: 12px;
 }
 .credentials div {
@@ -350,12 +358,12 @@
   gap: 7px;
 }
 .loading {
-  min-height: 100vh;
+  min-height: 100%;
   display: grid;
   place-items: center;
   gap: 9px;
-  color: #cbd6ec;
-  background: #080f22;
+  color: $text-secondary;
+  background: $surface-page;
 }
 .spin {
   animation: spin 1s linear infinite;
@@ -365,9 +373,12 @@
     transform: rotate(360deg);
   }
 }
-@media (max-width: 1180px) {
+@container workspace (max-width: 1100px) {
   .shell {
-    grid-template-columns: 210px minmax(420px, 1fr) 320px;
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+  .inspector {
+    grid-column: 1 / -1;
   }
   .assetBar {
     grid-template-columns: 1fr 1fr;
@@ -381,13 +392,10 @@
     justify-content: end;
   }
 }
-@media (max-width: 850px) {
+@container workspace (max-width: 700px) {
   .shell {
     grid-template-columns: 1fr;
     overflow: auto;
-  }
-  .rail {
-    display: none;
   }
   .inspector {
     min-height: auto;
@@ -407,23 +415,23 @@
 .fontEditor label {
   display: grid;
   gap: 3px;
-  color: #91a0bf;
+  color: $text-muted;
   font-size: 10px;
 }
 .fontEditor select,
 .fontEditor input {
   width: 100%;
-  border: 1px solid #3d4769;
+  border: 1px solid $border-control;
   border-radius: 6px;
   outline: 0;
   padding: 7px;
-  color: #f1f3ff;
-  background: #0e162b;
+  color: $text-primary;
+  background: $surface-inset;
 }
 .layerHint {
   display: block;
   margin-top: 2px;
-  color: #8492b1;
+  color: $text-muted;
   font-size: 9px;
   font-weight: 600;
 }
@@ -432,14 +440,14 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   min-height: 42px;
-  border: 1px solid #33405f;
+  border: 1px solid $border-control;
   border-radius: 6px;
-  color: #d8def0;
-  background: #151e36;
+  color: $text-primary;
+  background: $surface-inset;
 }
 .layerRow.selectedLayer {
-  border-color: #b459f3;
-  background: #292143;
+  border-color: $accent-border-muted;
+  background: $accent-surface;
 }
 .layerSelect {
   display: grid;
@@ -466,7 +474,7 @@
 }
 .layerSelect small {
   margin-top: 2px;
-  color: #8f9db9;
+  color: $text-muted;
   font-size: 9px;
 }
 .layerActions {
@@ -483,46 +491,46 @@
   height: $button-height-compact;
   border: 0;
   border-radius: $button-radius;
-  color: #acb8d3;
+  color: $text-secondary;
   background: transparent;
   cursor: pointer;
 }
 .layerActions button:hover:not(:disabled) {
-  color: #fff;
-  background: #354166;
+  color: $text-primary;
+  background: $surface-hover;
 }
 .layerActions button:disabled {
   opacity: 0.25;
   cursor: not-allowed;
 }
 .layerActions .visibility {
-  color: #c179fa;
+  color: $accent;
 }
 .transformEditor {
   display: grid;
   gap: 8px;
   margin-top: 8px;
-  border: 1px solid rgba(115, 132, 178, 0.24);
+  border: 1px solid $border-default;
   border-radius: 7px;
   padding: 8px;
-  background: #111a31;
+  background: $surface-panel;
 }
 .transformEditor label {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 5px 8px;
-  color: #aab6d0;
+  color: $text-secondary;
   font-size: 10px;
 }
 .transformEditor output {
-  color: #e7dcff;
+  color: $text-primary;
   font-variant-numeric: tabular-nums;
 }
 .transformEditor input {
   grid-column: 1 / -1;
   width: 100%;
-  accent-color: #b35ff5;
+  accent-color: $accent;
 }
 .transformEditor > div {
   display: flex;
@@ -535,18 +543,18 @@
   justify-content: center;
   gap: 4px;
   min-height: $button-height-compact;
-  border: 1px solid #3a4768;
+  border: 1px solid $border-control;
   border-radius: $button-radius;
-  color: #bdc8df;
-  background: #18223e;
+  color: $text-secondary;
+  background: $button-secondary-background;
   font-size: 10px;
   cursor: pointer;
 }
 .transformEditor button:hover,
 .transformEditor .activeTransform {
-  border-color: #c270ff;
-  color: #fff;
-  background: #3a2857;
+  border-color: $accent-border-muted;
+  color: $accent;
+  background: $accent-surface;
 }
 .topbar {
   grid-column: 1 / -1;
@@ -558,7 +566,7 @@
 .templateHint {
   display: block;
   margin-top: 2px;
-  color: #8f9bb7;
+  color: $text-muted;
   font-size: 10px;
   font-weight: 600;
 }
@@ -591,30 +599,30 @@
 }
 .presetShelf > span {
   flex: 0 0 72px;
-  color: #9ba7c4;
+  color: $text-muted;
   font-size: 10px;
   font-weight: 800;
 }
 .presetShelf button {
   flex: 0 0 auto;
   min-height: $button-height-compact;
-  border: 1px solid #3c4769;
+  border: 1px solid $border-control;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline-compact;
-  color: #d5dced;
-  background: #17203c;
+  color: $text-secondary;
+  background: $button-secondary-background;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
 }
 .presetShelf button:hover {
-  border-color: #c06df7;
-  color: #fff;
-  background: #30204e;
+  border-color: $accent-border-muted;
+  color: $accent;
+  background: $accent-surface;
 }
 .presetShelf b {
   margin-right: 4px;
-  color: #ff886c;
+  color: $accent;
   font-size: 15px;
   vertical-align: -1px;
 }
@@ -631,15 +639,15 @@
   margin: 8px 0 0;
   border-radius: 6px;
   padding: 7px 8px;
-  color: #ded1ff;
-  background: rgba(126, 82, 205, 0.16);
+  color: $text-secondary;
+  background: $surface-hover;
   font-size: 10px;
   line-height: 1.35;
   white-space: pre-line;
 }
 .rmbgNotice {
   margin: 7px 0 0;
-  color: #8d9ab7;
+  color: $text-muted;
   font-size: 9px;
   line-height: 1.35;
 }
@@ -652,27 +660,27 @@
   margin-left: 0;
 }
 .layerHeaderActions .miniButton:first-child {
-  color: #e8dcff;
-  border-color: #7559ab;
+  color: $accent;
+  border-color: $accent-border-muted;
 }
 .rmbgAccess {
   margin-top: 8px;
-  border: 1px solid rgba(152, 105, 224, 0.45);
+  border: 1px solid $border-default;
   border-radius: 7px;
   padding: 8px;
-  color: #cfd7ee;
-  background: rgba(82, 55, 141, 0.18);
+  color: $text-secondary;
+  background: $surface-inset;
   font-size: 10px;
   line-height: 1.35;
 }
 .rmbgAccess strong {
-  color: #f0e4ff;
+  color: $text-primary;
 }
 .rmbgAccess p {
   margin: 4px 0 7px;
 }
 .rmbgAccess a {
-  color: #d09bff;
+  color: $accent;
 }
 .rmbgAccess div {
   display: flex;
@@ -681,19 +689,19 @@
 .rmbgAccess input {
   min-width: 0;
   flex: 1;
-  border: 1px solid #4c4b76;
+  border: 1px solid $border-control;
   border-radius: 5px;
   padding: 6px;
-  color: #f1f3ff;
-  background: #0e162b;
+  color: $text-primary;
+  background: $surface-inset;
 }
 .rmbgAccess button {
-  border: 1px solid #7c61ad;
+  border: 1px solid $border-control;
   min-height: $button-height-compact;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline-compact;
-  color: #f0e4ff;
-  background: #30234b;
+  color: $button-secondary-foreground;
+  background: $button-secondary-background;
   font-size: $button-font-size;
   font-weight: $button-font-weight;
   cursor: pointer;
@@ -711,11 +719,11 @@
 .titleTools select,
 .titleTools label {
   min-height: $button-height-compact;
-  border: 1px solid #3d4769;
+  border: 1px solid $border-control;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline-compact;
-  color: #cbd3e8;
-  background: #0e162b;
+  color: $text-secondary;
+  background: $surface-inset;
   font-size: 11px;
 }
 .titleTools label {
@@ -729,7 +737,7 @@
 }
 .providerHint {
   margin: 6px 0 0;
-  color: #9ba8c8;
+  color: $text-muted;
   font-size: 10px;
   line-height: 1.35;
 }
@@ -743,9 +751,53 @@
   opacity: 0.45;
 }
 .layerRow.dragOverLayer {
-  border-color: #ff72af;
-  box-shadow: 0 0 0 1px rgba(255, 114, 175, 0.35);
+  border-color: $accent-border;
+  box-shadow: 0 0 0 1px $accent-border-muted;
 }
 .layers .layerActions button:not(.visibility) {
   display: none;
+}
+
+.shell :is(button, a, [role='button']):focus-visible {
+  outline: 2px solid $button-focus-ring;
+  outline-offset: 3px;
+}
+
+/* Keep selection controls compact, with their descriptions available on hover. */
+.templateList button {
+  min-height: 40px;
+  padding: 0 12px;
+  line-height: 1.2;
+  text-shadow: none;
+  background: $surface-inset;
+}
+.templateList button[data-template] {
+  background: $surface-inset;
+}
+.templateList button small {
+  display: none;
+}
+.templateList button strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.assetBar {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.assetBar label,
+.assetBar button {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 8px;
+  gap: 8px;
+}
+.assetBar small {
+  display: none;
+}
+@container workspace (min-width: 1500px) {
+  .shell {
+    grid-template-columns: 220px minmax(0, 1fr) 340px;
+  }
 }

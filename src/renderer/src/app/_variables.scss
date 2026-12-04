@@ -1,14 +1,36 @@
 $button-height: 40px;
-$button-height-compact: 34px;
+$button-height-compact: 40px;
 $button-icon-size: 40px;
 $button-radius: 7px;
 $button-gap: 8px;
 $button-padding-inline: 14px;
 $button-padding-inline-compact: 11px;
 $button-font-size: 12px;
-$button-font-weight: 750;
+$button-font-weight: 600;
 $button-primary-foreground: #07130c;
 $button-primary-background: #7ee787;
 $button-secondary-foreground: #eef1f7;
 $button-secondary-background: #262d3b;
 $button-focus-ring: rgba(126, 231, 135, 0.62);
+
+// Settings palette shared by the creator and documentation views.
+$surface-page: #0f1117;
+$page-background: $surface-page;
+$surface-panel: #151923;
+$surface-inset: #0f1219;
+$text-primary: #eef1f7;
+$text-heading: #f6f8fb;
+$text-secondary: #bac4d6;
+$text-muted: #9ba7bd;
+$border-default: rgba(255, 255, 255, 0.1);
+$border-control: rgba(255, 255, 255, 0.12);
+$border-divider: rgba(255, 255, 255, 0.08);
+$surface-hover: rgba(255, 255, 255, 0.06);
+$accent: $button-primary-background;
+$accent-border: $button-focus-ring;
+$accent-border-muted: rgba(126, 231, 135, 0.32);
+$accent-surface: rgba(126, 231, 135, 0.07);
+$warning: #f2cc60;
+$warning-surface: rgba(242, 204, 96, 0.08);
+$text-danger: #ffb4b4;
+$surface-danger: #342327;

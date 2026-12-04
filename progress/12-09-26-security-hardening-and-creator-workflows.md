@@ -5,6 +5,10 @@ Source audit: `progress/findings.md` (2026-08-31)
 
 This progress pass records the implemented refactors and features that followed the audit.
 
+Follow-through: [v0.3.0 progress, 2026-12-04](2026-12-04-local-models-and-release.md) records the current media workspaces,
+local face swapping, model version management, stop-to-deliver dictation and release gates. Some descriptions below,
+including live transcription and the earlier updater design, are historical; see [current architecture](../docs/ARCHITECTURE.md).
+
 ## Security, privacy, and lifecycle
 
 - Pinned RMBG 2.0 to model revision `94cba2d85601297da7332f9882f313bd339d1a1d` and moved its Python dependencies into the reviewed `resources/rmbg-requirements.txt` file.

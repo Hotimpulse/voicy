@@ -1,7 +1,7 @@
 {
   "name": "voicy",
-  "version": "0.2.0",
-  "description": "Lightweight Windows voice dictation with local whisper.cpp transcription.",
+  "version": "0.3.0",
+  "description": "Local-first Windows dictation and media creator tools.",
   "author": "Voicy",
   "private": true,
   "main": "out/main/index.js",
@@ -15,40 +15,45 @@
     "format": "prettier --write --ignore-unknown .",
     "lint": "prettier --check --ignore-unknown .",
     "test": "vitest run",
-    "build": "tsc --noEmit && electron-vite build",
+    "verify:release": "node scripts/verify-release.cjs",
+    "build": "tsc --noEmit && electron-vite build && node --check out/main/index.js && node --check out/preload/index.js",
     "dist:win": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never --config.directories.output=release-local",
     "dist:win:release": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.101.4",
-    "@tanstack/react-virtual": "^3.14.9",
+    "@tanstack/react-query": "^5.104.1",
+    "@tanstack/react-virtual": "^3.14.13",
     "electron-updater": "^6.8.9",
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "sql.js": "^1.14.1",
-    "ws": "^8.21.0",
-    "zustand": "^5.0.14"
+    "lucide-react": "^1.51.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sql.js": "^1.14.2",
+    "ws": "^8.22.0",
+    "zustand": "^5.0.15",
+    "react-aria-components": "^1.21.1"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "@types/sql.js": "^1.4.11",
-    "@types/ws": "^8.18.1",
-    "@vitejs/plugin-react": "^5.0.4",
-    "electron": "^33.3.1",
-    "electron-builder": "^25.1.8",
-    "electron-vite": "^4.0.0",
-    "prettier": "^3.9.6",
-    "sass": "^1.102.0",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.7",
-    "vitest": "^4.1.10"
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "6.0.0-beta.5",
+    "prettier": "^3.9.9",
+    "resedit": "^3.1.0",
+    "sass": "^1.105.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
   },
   "build": {
     "appId": "app.voicy.desktop",
     "productName": "Voicy",
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "scripts/brand-windows.cjs",
     "publish": {
       "provider": "github",
       "owner": "Hotimpulse",
@@ -59,14 +64,40 @@
       "output": "release"
     },
     "files": [
-      "out/**/*",
+      "out/main/**/*",
+      "out/preload/**/*",
+      "out/renderer/**/*",
       "build/icon.ico",
       "package.json"
     ],
     "extraResources": [
       {
+        "from": "resources/model-repositories.json",
+        "to": "model-repositories.json"
+      },
+      {
+        "from": "resources/model_repository_cli.py",
+        "to": "model_repository_cli.py"
+      },
+      {
+        "from": "resources/model_versions.py",
+        "to": "model_versions.py"
+      },
+      {
+        "from": "resources/face_swap_cli.py",
+        "to": "face_swap_cli.py"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
         "from": "resources/f5_tts_worker.py",
         "to": "f5_tts_worker.py"
+      },
+      {
+        "from": "resources/qwen_tts_worker.py",
+        "to": "qwen_tts_worker.py"
       },
       {
         "from": "resources/rmbg_worker.py",
@@ -75,6 +106,30 @@
       {
         "from": "resources/rmbg-requirements.txt",
         "to": "rmbg-requirements.txt"
+      },
+      {
+        "from": "resources/sound_effects_cli.py",
+        "to": "sound_effects_cli.py"
+      },
+      {
+        "from": "resources/sound_effects_worker.py",
+        "to": "sound_effects_worker.py"
+      },
+      {
+        "from": "resources/sound-effects-models.json",
+        "to": "sound-effects-models.json"
+      },
+      {
+        "from": "resources/sound-effects-mmaudio-requirements.txt",
+        "to": "sound-effects-mmaudio-requirements.txt"
+      },
+      {
+        "from": "resources/sound-effects-audiogen-requirements.txt",
+        "to": "sound-effects-audiogen-requirements.txt"
+      },
+      {
+        "from": "resources/sound-effects-stable-audio-open-requirements.txt",
+        "to": "sound-effects-stable-audio-open-requirements.txt"
       }
     ],
     "win": {
@@ -91,5 +146,8 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   }
 }

@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import {
   Bot,
   Check,
@@ -16,7 +17,6 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppConfig, LmStudioModel, RecordingTextFile } from '../../../../shared/types';
-import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function SummariesPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
@@ -154,7 +154,6 @@ export function SummariesPage(): JSX.Element {
   if (!config) {
     return (
       <main className="settings-shell">
-        <AppTopBar activeView="summaries" />
         <section className="panel full-panel">
           <div className="panel-title">
             <RefreshCw size={18} />
@@ -167,12 +166,9 @@ export function SummariesPage(): JSX.Element {
 
   return (
     <main className="settings-shell">
-      <AppTopBar activeView="summaries" />
-
       <header className="settings-header">
         <div>
-          <div className="eyebrow">Summaries</div>
-          <h1>Turn transcript files into local summaries.</h1>
+          <h1>Summaries</h1>
         </div>
       </header>
 

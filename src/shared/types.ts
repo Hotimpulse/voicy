@@ -6,6 +6,8 @@ export type OutputMode = 'transcribe' | 'translateEnglish';
 
 export type ChatTtsState = 'disabled' | 'connecting' | 'loading' | 'ready' | 'speaking' | 'error';
 
+export type ChatTtsEngine = 'f5' | 'qwen-custom';
+
 export interface ChatTtsStatus {
   state: ChatTtsState;
   message: string;
@@ -17,6 +19,24 @@ export interface ChatTtsStatus {
 
 export interface ChatTtsCredentialsStatus {
   hasRelayToken: boolean;
+}
+
+export interface VoiceVariant {
+  id: string;
+  name: string;
+  audioPath: string;
+  referenceText: string;
+  speed: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveVoiceVariantInput {
+  id?: string;
+  name: string;
+  audioPath: string;
+  referenceText: string;
+  speed: number;
 }
 
 export interface WhisperModel {
@@ -77,10 +97,22 @@ export interface AppConfig {
     fadeOutSeconds: number;
     crossfadeSeconds: number;
   };
+  downloader: {
+    outputDirectory: string;
+    ytDlpPath: string;
+    preferredVideoHeight: number;
+    preferredAudioBitrate: number;
+  };
   chatTts: {
     enabled: boolean;
+    engine: ChatTtsEngine;
     relayUrl: string;
     pythonPath: string;
+    qwenPythonPath: string;
+    qwenCachePath: string;
+    qwenSpeaker: string;
+    qwenLanguage: string;
+    qwenInstruction: string;
     referenceAudioPath: string;
     referenceText: string;
     includeUsername: boolean;
@@ -110,6 +142,7 @@ export type AppConfigPatch =
   | { key: 'videoSubtitles'; value: Partial<AppConfig['videoSubtitles']> }
   | { key: 'roughCut'; value: Partial<AppConfig['roughCut']> }
   | { key: 'musicLoop'; value: Partial<AppConfig['musicLoop']> }
+  | { key: 'downloader'; value: Partial<AppConfig['downloader']> }
   | { key: 'chatTts'; value: Partial<AppConfig['chatTts']> }
   | { key: 'audio'; value: Partial<AppConfig['audio']> }
   | { key: 'overlay'; value: Partial<AppConfig['overlay']> };
@@ -169,8 +202,6 @@ export interface JobSnapshot {
 }
 
 export interface TranscribeAudioPayload {
-  audio: ArrayBuffer;
-  mimeType: string;
   sessionId: string;
 }
 
@@ -355,8 +386,65 @@ export interface MusicLoopResult {
   crossfadeSeconds: number;
 }
 
+export interface MediaDownloadFormat {
+  id: string;
+  extension: string;
+  height: number;
+  fps: number;
+  bitrate: number;
+  sizeBytes?: number;
+  hasVideo: boolean;
+  hasAudio: boolean;
+  codec: string;
+  language?: string;
+}
+
+export interface MediaDownloadInfo {
+  url: string;
+  title: string;
+  uploader: string;
+  durationSeconds: number;
+  thumbnail?: string;
+  videoFormats: MediaDownloadFormat[];
+  audioFormats: MediaDownloadFormat[];
+}
+
+export interface MediaDownloadRequest {
+  url: string;
+  videoFormatId?: string;
+  audioFormatId?: string;
+  clip?: { startSeconds: number; endSeconds: number };
+}
+
+export type MediaDownloadMode = 'video-audio' | 'video-only' | 'audio-only';
+
+export interface MediaDownloadHistoryEntry {
+  id: string;
+  title: string;
+  url: string;
+  filePath: string;
+  mode: MediaDownloadMode;
+  createdAt: string;
+  sizeBytes: number;
+  clip?: MediaDownloadRequest['clip'];
+}
+
+export interface MediaDownloadBatchResult {
+  completed: MediaDownloadHistoryEntry[];
+  failed: { title: string; message: string }[];
+}
+
+export interface MediaDownloaderStatus {
+  enginePath: string;
+  engineVersion?: string;
+  ffmpegAvailable: boolean;
+  javascriptRuntime?: string;
+  outputDirectory: string;
+}
+
 export type ThumbnailLayerKind = 'background' | 'image' | 'face' | 'text' | 'arrow';
 
+export type ThumbnailImageModel = 'gpt-image-2' | 'qwen-image-2.1-int8' | 'minimax-h3-image-int8';
 export interface ThumbnailLayer {
   id: string;
   kind: ThumbnailLayerKind;
@@ -375,6 +463,7 @@ export interface ThumbnailLayer {
   color?: string;
   fontFamily?: string;
   imageDataUrl?: string;
+  generation?: { model: ThumbnailImageModel; prompt: string; createdAt: string };
 }
 
 export interface ThumbnailProject {
@@ -383,6 +472,7 @@ export interface ThumbnailProject {
   width: number;
   height: number;
   script: string;
+  imageModel?: ThumbnailImageModel;
   titleProvider?: 'local' | 'lm-studio';
   titles: string[];
   selectedTitle?: string;

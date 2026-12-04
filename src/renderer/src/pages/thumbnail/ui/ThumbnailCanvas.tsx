@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { Maximize2, Move, MousePointer2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ThumbnailLayer, ThumbnailProject } from '../../../../../shared/types';
@@ -45,7 +46,7 @@ export function ThumbnailCanvas({
   const stage = useRef<HTMLDivElement>(null);
   const groupControls = useRef<HTMLDivElement | null>(null);
   const layerNodes = useRef(new Map<string, HTMLDivElement>());
-  const interaction = useRef<Interaction>();
+  const interaction = useRef<Interaction | undefined>(undefined);
   const [contextMenu, setContextMenu] = useState<LayerContextMenu | null>(null);
   const selectedLayers = project.layers.filter((layer) => layer.visible && selectedLayerIds.includes(layer.id));
   const selectedBounds = selectedLayers.length ? getGroupBounds(selectedLayers) : undefined;

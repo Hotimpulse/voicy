@@ -1,3 +1,4 @@
+import { withImageProvenance } from '../../../../../shared/imageProvenance';
 import type { ThumbnailLayer, ThumbnailProject } from '../../../../../shared/types';
 
 export function readImageFile(file: File): Promise<string> {
@@ -58,9 +59,10 @@ export async function exportProjectPng(project: ThumbnailProject): Promise<Blob>
   context.fillRect(0, 0, canvas.width, canvas.height);
   for (const layer of project.layers.filter((item) => item.visible))
     await drawLayer(context, layer, project.width, project.height);
-  return new Promise((resolve, reject) =>
+  const png = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG export failed.'))), 'image/png')
   );
+  return withImageProvenance(png, project.layers);
 }
 
 async function drawLayer(

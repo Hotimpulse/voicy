@@ -4,7 +4,10 @@ release/
 release-*/
 release-local/
 .venv-f5/
+.venv-qwen/
 __pycache__/
+tmp/
+debug/
 
 # Local credentials and environment files
 .env

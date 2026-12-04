@@ -1,13 +1,10 @@
-import { app } from 'electron';
-import { mkdir, writeFile, readFile, unlink } from 'node:fs/promises';
-import { join } from 'node:path';
-import type { AppConfig, TranscribeAudioPayload } from '../../shared/types';
+import { readFile, unlink } from 'node:fs/promises';
+import type { AppConfig } from '../../shared/types';
 import type { ModelManager } from '../models/modelManager';
 import type { WhisperRuntimeManager } from '../runtime/whisperRuntimeManager';
 import { ProcessRunner } from '../jobs/processRunner';
 
 export class LocalWhisperTranscriber {
-  private activeController?: AbortController;
   private readonly processes = new ProcessRunner();
 
   constructor(
@@ -15,7 +12,8 @@ export class LocalWhisperTranscriber {
     private readonly runtime: WhisperRuntimeManager
   ) {}
 
-  async transcribe(payload: TranscribeAudioPayload, config: AppConfig): Promise<string> {
+  async transcribeFile(inputPath: string, config: AppConfig, signal: AbortSignal): Promise<string> {
+    signal.throwIfAborted();
     const executable = config.local.whisperExecutablePath.trim() || this.runtime.getExecutablePath();
     const runtimeStatus = await this.runtime.getStatus();
     if (!config.local.whisperExecutablePath.trim() && !runtimeStatus.downloaded) {
@@ -29,13 +27,8 @@ export class LocalWhisperTranscriber {
       throw new Error(`Download the ${config.local.modelId} local model before offline transcription.`);
     }
 
-    const tempDir = join(app.getPath('userData'), 'recordings');
-    await mkdir(tempDir, { recursive: true });
-    const inputPath = join(tempDir, `dictation-${Date.now()}.wav`);
     const outputBase = inputPath.replace(/\.wav$/i, '');
     const outputPath = `${outputBase}.txt`;
-
-    await writeFile(inputPath, Buffer.from(payload.audio));
 
     const args = [
       '-m',
@@ -63,27 +56,17 @@ export class LocalWhisperTranscriber {
     args.push('-l', config.local.language.trim() || 'auto');
 
     try {
-      const controller = new AbortController();
-      this.activeController = controller;
-      await this.processes
-        .run({
-          command: executable,
-          args,
-          category: 'dictation transcription',
-          signal: controller.signal,
-          timeoutMs: 60 * 60_000,
-        })
-        .finally(() => {
-          this.activeController = undefined;
-        });
+      signal.throwIfAborted();
+      await this.processes.run({
+        command: executable,
+        args,
+        category: 'dictation transcription',
+        signal,
+      });
+      signal.throwIfAborted();
       return await readFile(outputPath, 'utf-8');
     } finally {
-      await unlink(inputPath).catch(() => undefined);
       await unlink(outputPath).catch(() => undefined);
     }
-  }
-
-  cancel(): void {
-    this.activeController?.abort();
   }
 }

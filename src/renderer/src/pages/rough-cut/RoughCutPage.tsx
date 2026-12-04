@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import {
   BrainCircuit,
   Check,
@@ -27,7 +28,6 @@ import type {
   RoughCutResult,
   RoughCutScriptItem,
 } from '../../../../shared/types';
-import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 const OPENAI_MODELS = [
   { id: 'gpt-5.6-sol', label: 'GPT-5.6 Sol — highest quality' },
@@ -302,7 +302,6 @@ export function RoughCutPage(): JSX.Element {
   if (!config)
     return (
       <main className="settings-shell">
-        <AppTopBar activeView="rough-cut" />
         <section className="panel full-panel">
           <div className="panel-title">
             <RefreshCw size={18} />
@@ -314,11 +313,9 @@ export function RoughCutPage(): JSX.Element {
 
   return (
     <main className="settings-shell">
-      <AppTopBar activeView="rough-cut" />
       <header className="settings-header">
         <div>
-          <div className="eyebrow">Transcript Editor</div>
-          <h1>Keep exactly the words you want, then stitch only those moments together.</h1>
+          <h1>Rough cut</h1>
         </div>
       </header>
 

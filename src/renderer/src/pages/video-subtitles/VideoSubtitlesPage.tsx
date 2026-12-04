@@ -1,7 +1,7 @@
+import type { JSX } from 'react';
 import { Captions, Check, FileText, FolderOpen, RefreshCw, Scissors, Video } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { AppConfig, VideoSubtitleProgress, VideoSubtitleResult } from '../../../../shared/types';
-import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function VideoSubtitlesPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
@@ -75,7 +75,6 @@ export function VideoSubtitlesPage(): JSX.Element {
   if (!config) {
     return (
       <main className="settings-shell">
-        <AppTopBar activeView="video-subtitles" />
         <section className="panel full-panel">
           <div className="panel-title">
             <RefreshCw size={18} />
@@ -88,12 +87,9 @@ export function VideoSubtitlesPage(): JSX.Element {
 
   return (
     <main className="settings-shell">
-      <AppTopBar activeView="video-subtitles" />
-
       <header className="settings-header">
         <div>
-          <div className="eyebrow">Video Subs</div>
-          <h1>Create edit-ready subtitle files.</h1>
+          <h1>Video subtitles</h1>
         </div>
       </header>
 

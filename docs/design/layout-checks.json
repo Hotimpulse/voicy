@@ -1,0 +1,325 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "view": "settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 21,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 1440,
+      "view": "summaries",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 12,
+      "badHeights": [],
+      "heading": "Summaries"
+    },
+    {
+      "width": 1440,
+      "view": "video-subtitles",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 12,
+      "badHeights": [],
+      "heading": "Video subtitles"
+    },
+    {
+      "width": 1440,
+      "view": "rough-cut",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 21,
+      "badHeights": [],
+      "heading": "Rough cut"
+    },
+    {
+      "width": 1440,
+      "view": "music-loop",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 19,
+      "badHeights": [],
+      "heading": "Music loop"
+    },
+    {
+      "width": 1440,
+      "view": "chat-tts",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Chat TTS"
+    },
+    {
+      "width": 1440,
+      "view": "thumbnail",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 35,
+      "badHeights": []
+    },
+    {
+      "width": 1440,
+      "view": "downloader",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Downloader"
+    },
+    {
+      "width": 1440,
+      "view": "docs/settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 4,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 1180,
+      "view": "settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 21,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 1180,
+      "view": "summaries",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 12,
+      "badHeights": [],
+      "heading": "Summaries"
+    },
+    {
+      "width": 1180,
+      "view": "video-subtitles",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 12,
+      "badHeights": [],
+      "heading": "Video subtitles"
+    },
+    {
+      "width": 1180,
+      "view": "rough-cut",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 21,
+      "badHeights": [],
+      "heading": "Rough cut"
+    },
+    {
+      "width": 1180,
+      "view": "music-loop",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 19,
+      "badHeights": [],
+      "heading": "Music loop"
+    },
+    {
+      "width": 1180,
+      "view": "chat-tts",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Chat TTS"
+    },
+    {
+      "width": 1180,
+      "view": "thumbnail",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 35,
+      "badHeights": []
+    },
+    {
+      "width": 1180,
+      "view": "downloader",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Downloader"
+    },
+    {
+      "width": 1180,
+      "view": "docs/settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 4,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 900,
+      "view": "settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 21,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 900,
+      "view": "summaries",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 12,
+      "badHeights": [],
+      "heading": "Summaries"
+    },
+    {
+      "width": 900,
+      "view": "video-subtitles",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 12,
+      "badHeights": [],
+      "heading": "Video subtitles"
+    },
+    {
+      "width": 900,
+      "view": "rough-cut",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 21,
+      "badHeights": [],
+      "heading": "Rough cut"
+    },
+    {
+      "width": 900,
+      "view": "music-loop",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 19,
+      "badHeights": [],
+      "heading": "Music loop"
+    },
+    {
+      "width": 900,
+      "view": "chat-tts",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Chat TTS"
+    },
+    {
+      "width": 900,
+      "view": "thumbnail",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 35,
+      "badHeights": []
+    },
+    {
+      "width": 900,
+      "view": "downloader",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Downloader"
+    },
+    {
+      "width": 900,
+      "view": "docs/settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 4,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 600,
+      "view": "settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Dictation"
+    },
+    {
+      "width": 600,
+      "view": "summaries",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 11,
+      "badHeights": [],
+      "heading": "Summaries"
+    },
+    {
+      "width": 600,
+      "view": "video-subtitles",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 11,
+      "badHeights": [],
+      "heading": "Video subtitles"
+    },
+    {
+      "width": 600,
+      "view": "rough-cut",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 20,
+      "badHeights": [],
+      "heading": "Rough cut"
+    },
+    {
+      "width": 600,
+      "view": "music-loop",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 18,
+      "badHeights": [],
+      "heading": "Music loop"
+    },
+    {
+      "width": 600,
+      "view": "chat-tts",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 19,
+      "badHeights": [],
+      "heading": "Chat TTS"
+    },
+    {
+      "width": 600,
+      "view": "thumbnail",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 34,
+      "badHeights": []
+    },
+    {
+      "width": 600,
+      "view": "downloader",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 19,
+      "badHeights": [],
+      "heading": "Downloader"
+    },
+    {
+      "width": 600,
+      "view": "docs/settings",
+      "bodyOverflow": false,
+      "mainOverflow": false,
+      "controls": 3,
+      "badHeights": [],
+      "heading": "Dictation"
+    }
+  ],
+  "errors": []
+}

@@ -7,10 +7,12 @@ import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import WebSocket from 'ws';
 import type { AppConfig, ChatTtsCredentialsStatus, ChatTtsStatus } from '../../shared/types';
+import { QWEN_CUSTOM_VOICE_SPEAKERS, QWEN_TTS_LANGUAGES } from '../../shared/qwenTts';
 import type { ConfigStore } from '../config/configStore';
 import type { WindowManager } from '../windows/windowManager';
 import { ProcessRunner } from '../jobs/processRunner';
 import type { ChatTtsCredentialStore } from './chatTtsCredentialStore';
+import { modelRepositoryManifest, selectedModelVersion } from '../models/modelRepositorySelection';
 
 interface RelayChatMessage {
   type: 'chat' | 'chat_message';
@@ -26,15 +28,17 @@ interface QueueItem {
 }
 
 interface WorkerMessage {
-  type: 'ready' | 'complete' | 'error' | 'fatal';
+  type: 'ready' | 'progress' | 'complete' | 'error' | 'fatal';
   id?: string;
   outputPath?: string;
   error?: string;
+  message?: string;
 }
 
 export class ChatTtsController {
   private relay?: WebSocket;
   private worker?: ChildProcessWithoutNullStreams;
+  private workerKey = '';
   private reconnectTimer?: NodeJS.Timeout;
   private reconnectAttempt = 0;
   private relayAuthenticated = false;
@@ -134,7 +138,7 @@ export class ChatTtsController {
       text: prepareSpokenText(cleanedText),
     };
     let temporaryPath: string | undefined;
-    this.setStatus('loading', 'Generating WAV export with F5-TTS', this.relayAuthenticated, item.text);
+    this.setStatus('loading', `Generating WAV export with ${engineName(config)}`, this.relayAuthenticated, item.text);
     try {
       temporaryPath = await this.synthesize(item);
       await copyFile(temporaryPath, outputPath);
@@ -175,7 +179,8 @@ export class ChatTtsController {
     socket.on('message', (data) => this.handleRelayMessage(String(data)));
     socket.on('error', (error) => this.handleRelayFailure(error));
     socket.on('close', () => {
-      if (this.relay === socket) this.relay = undefined;
+      if (this.relay !== socket) return;
+      this.relay = undefined;
       if (!this.stopped && this.configStore.get().chatTts.enabled) this.scheduleReconnect();
     });
   }
@@ -225,7 +230,12 @@ export class ChatTtsController {
       while (this.queue.length) {
         const item = this.queue.shift()!;
         let wavPath: string | undefined;
-        this.setStatus('loading', 'Generating speech with F5-TTS', this.relayAuthenticated, item.text);
+        this.setStatus(
+          'loading',
+          `Generating speech with ${engineName(this.configStore.get().chatTts)}`,
+          this.relayAuthenticated,
+          item.text
+        );
         try {
           wavPath = await this.synthesize(item);
           this.setStatus('speaking', 'Reading chat', this.relayAuthenticated, item.text);
@@ -269,6 +279,9 @@ export class ChatTtsController {
         referenceAudioPath: config.referenceAudioPath,
         referenceText: config.referenceText,
         speed: config.speed,
+        speaker: config.qwenSpeaker,
+        language: config.qwenLanguage,
+        instruction: config.qwenInstruction,
         outputPath,
       })}\n`
     );
@@ -281,36 +294,59 @@ export class ChatTtsController {
   }
 
   private async ensureWorker(): Promise<void> {
-    if (this.worker && this.workerReady)
-      return withDeadline(this.workerReady, 60_000, 'F5-TTS worker startup timed out');
     const config = this.configStore.get().chatTts;
+    const pythonPath = resolvePythonPath(config.engine === 'f5' ? config.pythonPath : config.qwenPythonPath);
+    const qwenCachePath = config.qwenCachePath.trim() || join(app.getPath('userData'), 'qwen-model-cache');
+    const revisions = config.engine === 'qwen-custom' ? ['qwen-tts'] : ['f5-tts', 'f5-vocos'];
+    const selectionKey = revisions.map((id) => selectedModelVersion(id)?.path ?? '').join(':');
+    const workerKey = `${config.engine}:${pythonPath}:${config.engine === 'qwen-custom' ? qwenCachePath : ''}:${selectionKey}`;
+    const startupTimeout = config.engine === 'qwen-custom' ? 30 * 60_000 : 60_000;
+    if (this.worker && this.workerReady && this.workerKey === workerKey)
+      return withDeadline(this.workerReady, startupTimeout, `${engineName(config)} worker startup timed out`);
+    // Let in-flight speech finish before adopting a newly selected snapshot.
+    if (this.worker && this.workerReady && this.workerRequests.size > 0) return this.workerReady;
+    if (this.worker) this.stopWorker();
     this.workerReady = new Promise<void>((resolve, reject) => {
       this.resolveWorkerReady = resolve;
       this.rejectWorkerReady = reject;
     });
+    const scriptName = config.engine === 'f5' ? 'f5_tts_worker.py' : 'qwen_tts_worker.py';
     const scriptPath = app.isPackaged
-      ? join(process.resourcesPath, 'f5_tts_worker.py')
-      : join(app.getAppPath(), 'resources', 'f5_tts_worker.py');
-    const pythonPath = resolvePythonPath(config.pythonPath);
+      ? join(process.resourcesPath, scriptName)
+      : join(app.getAppPath(), 'resources', scriptName);
     if (!existsSync(pythonPath) && /[\\/]/.test(pythonPath)) {
       throw new Error(
-        app.isPackaged && !isAbsolute(config.pythonPath.trim())
-          ? 'The installed app cannot use a relative F5-TTS Python path. Choose the full path to python.exe in Chat TTS settings.'
-          : `F5-TTS Python executable was not found: ${pythonPath}`
+        app.isPackaged && !isAbsolute(config.engine === 'f5' ? config.pythonPath.trim() : config.qwenPythonPath.trim())
+          ? `The installed app needs a full path to the ${engineName(config)} Python executable.`
+          : `${engineName(config)} Python executable was not found: ${pythonPath}`
       );
     }
+    if (config.engine === 'qwen-custom') await mkdir(qwenCachePath, { recursive: true });
     const worker = spawn(pythonPath, ['-u', scriptPath], {
       windowsHide: true,
-      env: withoutCredentialEnvironment(process.env),
+      env: {
+        ...withoutCredentialEnvironment(process.env),
+        ...(config.engine === 'qwen-custom' ? { HF_HOME: qwenCachePath } : {}),
+        VOICY_MODEL_REPOSITORIES_FILE: modelRepositoryManifest(),
+      },
     });
     this.worker = worker;
-    createInterface({ input: worker.stdout }).on('line', (line) => this.handleWorkerLine(line));
-    createInterface({ input: worker.stderr }).on('line', (line) => {
-      if (/error|traceback/i.test(line)) this.setStatus('loading', line.slice(0, 180), this.relayAuthenticated);
+    this.workerKey = workerKey;
+    createInterface({ input: worker.stdout }).on('line', (line) => {
+      if (this.worker === worker) this.handleWorkerLine(line);
     });
-    worker.once('error', (error) => this.failWorker(error));
-    worker.once('exit', (code) => this.failWorker(new Error(`F5-TTS worker exited with code ${code ?? 'unknown'}`)));
-    return withDeadline(this.workerReady, 60_000, 'F5-TTS worker startup timed out');
+    createInterface({ input: worker.stderr }).on('line', (line) => {
+      if (this.worker === worker && /error|traceback/i.test(line))
+        this.setStatus('loading', line.slice(0, 180), this.relayAuthenticated);
+    });
+    worker.once('error', (error) => {
+      if (this.worker === worker) this.failWorker(error);
+    });
+    worker.once('exit', (code) => {
+      if (this.worker === worker)
+        this.failWorker(new Error(`${engineName(config)} worker exited with code ${code ?? 'unknown'}`));
+    });
+    return withDeadline(this.workerReady, startupTimeout, `${engineName(config)} worker startup timed out`);
   }
 
   private handleWorkerLine(line: string): void {
@@ -323,6 +359,10 @@ export class ChatTtsController {
     }
     if (message.type === 'ready') {
       this.resolveWorkerReady?.();
+      return;
+    }
+    if (message.type === 'progress') {
+      this.setStatus('loading', message.message || 'Loading speech model', this.relayAuthenticated);
       return;
     }
     if (message.type === 'fatal') {
@@ -349,6 +389,7 @@ export class ChatTtsController {
   }
 
   private stopWorker(): void {
+    this.rejectWorkerReady?.(new Error('Speech worker stopped'));
     this.workerRequests.forEach((request) => {
       clearTimeout(request.timeout);
       request.reject(new Error('F5-TTS worker stopped'));
@@ -356,6 +397,7 @@ export class ChatTtsController {
     this.workerRequests.clear();
     this.worker?.kill();
     this.worker = undefined;
+    this.workerKey = '';
     this.workerReady = undefined;
     this.resolveWorkerReady = undefined;
     this.rejectWorkerReady = undefined;
@@ -426,10 +468,24 @@ function withoutCredentialEnvironment(environment: NodeJS.ProcessEnv): NodeJS.Pr
   return safeEnvironment;
 }
 
-function validateVoiceConfig(config: AppConfig['chatTts']): string | undefined {
+export function validateVoiceConfig(config: AppConfig['chatTts']): string | undefined {
+  if (config.engine === 'qwen-custom') {
+    if (!config.qwenPythonPath.trim()) return 'Choose a Python environment with qwen-tts installed';
+    if (config.qwenCachePath.trim() && !isAbsolute(config.qwenCachePath.trim()))
+      return 'Choose a full path for the Qwen model cache folder';
+    if (!QWEN_CUSTOM_VOICE_SPEAKERS.some((speaker) => speaker === config.qwenSpeaker))
+      return 'Choose a supported Qwen speaker';
+    if (!QWEN_TTS_LANGUAGES.some((language) => language === config.qwenLanguage))
+      return 'Choose a supported Qwen language';
+    return undefined;
+  }
   if (!config.referenceAudioPath.trim()) return 'Choose an F5-TTS reference audio file';
   if (!config.referenceText.trim()) return 'Enter the exact transcript of the reference audio';
   return undefined;
+}
+
+function engineName(config: AppConfig['chatTts']): string {
+  return config.engine === 'qwen-custom' ? 'Qwen3-TTS CustomVoice' : 'F5-TTS';
 }
 
 function cleanText(value: string, maxCharacters: number): string {

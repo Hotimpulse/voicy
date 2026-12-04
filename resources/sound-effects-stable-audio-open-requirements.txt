@@ -1,0 +1,13 @@
+# Voicy sound effects - Stable Audio Open environment (torch 2.5.1 + CUDA 12.1), Hugging Face diffusers
+# StableAudioPipeline. The model repository is gated: Voicy never signs in for you (see docs/SOUND_EFFECTS.md).
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1+cu121
+torchaudio==2.5.1+cu121
+numpy<2.1
+diffusers==0.31.0
+transformers>=4.44,<4.47
+accelerate>=0.33
+sentencepiece
+huggingface_hub>=0.26,<1.0
+soundfile>=0.12
+torchsde

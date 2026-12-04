@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronDown,
@@ -24,7 +25,8 @@ import type { ChangeEvent } from 'react';
 import type { ThumbnailLayer, ThumbnailProject } from '../../../../shared/types';
 import { useThumbnailUiStore } from './model/thumbnailStore';
 import { exportProjectPng, loadGoogleFont, readImageFile } from './lib/imageTools';
-import { AppTopBar } from '../../widgets/app/AppTopBar';
+import { ImageStudio } from './ui/ImageStudio';
+import { thumbnailImageModelLabel } from '../../../../shared/imageModels';
 import { FaceStudio } from './ui/FaceStudio';
 import { ProjectRail } from './ui/ProjectRail';
 import { ThumbnailCanvas } from './ui/ThumbnailCanvas';
@@ -93,6 +95,7 @@ function formatHeadline(title: string): string {
 
 export function ThumbnailPage(): JSX.Element {
   const client = useQueryClient();
+  const [imageStudioOpen, setImageStudioOpen] = useState(false);
   const history = useRef(new Map<string, ThumbnailHistoryEntry[]>());
   const [removeBgMessage, setRemoveBgMessage] = useState<string>();
   const [installingRmbg, setInstallingRmbg] = useState(false);
@@ -523,9 +526,6 @@ export function ThumbnailPage(): JSX.Element {
   if (!project) return <main className={styles.loading}>Creating your first thumbnail project…</main>;
   return (
     <main className={styles.shell} onKeyDown={handleUndoShortcut}>
-      <div className={styles.topbar}>
-        <AppTopBar activeView="thumbnail" />
-      </div>
       <ProjectRail
         projects={projects}
         activeId={project.id}
@@ -536,7 +536,7 @@ export function ThumbnailPage(): JSX.Element {
       <section className={styles.main}>
         <header className={styles.header}>
           <div>
-            <span className={styles.eyebrow}>Thumbnail studio · local session</span>
+            <span className={styles.eyebrow}>Project</span>
             <input
               className={styles.projectName}
               value={project.name}
@@ -564,14 +564,17 @@ export function ThumbnailPage(): JSX.Element {
             <LayoutTemplate size={17} />
             <div>
               <h2>Layouts</h2>
-              <small className={styles.templateHint}>
-                Apply a real composition to your current images and face layers.
-              </small>
             </div>
           </div>
           <div className={styles.templateList}>
             {templates.map((template, index) => (
-              <button key={template.id} type="button" data-template={index} onClick={() => applyTemplate(template)}>
+              <button
+                key={template.id}
+                type="button"
+                title={template.description}
+                data-template={index}
+                onClick={() => applyTemplate(template)}
+              >
                 <strong>{template.title}</strong>
                 <small>{template.description}</small>
               </button>
@@ -601,6 +604,11 @@ export function ThumbnailPage(): JSX.Element {
           </div>
         </section>
         <section className={styles.assetBar}>
+          <button type="button" onClick={() => setImageStudioOpen(true)}>
+            <Sparkles size={18} />
+            <span>Generate image</span>
+            <small>Choose a local model</small>
+          </button>
           <label>
             <FolderPlus size={18} />
             <span>Upload assets</span>
@@ -824,6 +832,7 @@ export function ThumbnailPage(): JSX.Element {
                       </span>
                       <span>
                         <strong>{layer.name}</strong>
+                        {layer.generation && <small>{thumbnailImageModelLabel(layer.generation.model)}</small>}
                         <small>
                           Layer {project.layers.length - stackIndex} · {layer.visible ? 'Visible' : 'Hidden'}
                         </small>
@@ -921,15 +930,31 @@ export function ThumbnailPage(): JSX.Element {
         <section className={styles.credentials}>
           <div>
             <KeyRound size={16} />
-            <span>{credentialsQuery.data?.hasOpenAiKey ? 'OpenAI key secured' : 'Add OpenAI key for Face studio'}</span>
+            <span>
+              {credentialsQuery.data?.hasOpenAiKey ? 'OpenAI key secured' : 'Local models · API key optional'}
+            </span>
           </div>
           <button type="button" onClick={() => setFaceStudioOpen(true)}>
             Manage
           </button>
         </section>
       </aside>
+      {imageStudioOpen && (
+        <ImageStudio
+          model={project.imageModel === 'qwen-image-2.1-int8' ? 'qwen-image-2.1-int8' : 'minimax-h3-image-int8'}
+          onModelChange={(imageModel) => update({ ...project, imageModel })}
+          onClose={() => setImageStudioOpen(false)}
+          onGenerated={(layer) => {
+            update({ ...project, layers: [...project.layers, layer] });
+            setSelectedLayer(layer.id);
+            setImageStudioOpen(false);
+          }}
+        />
+      )}
       {faceStudioOpen && (
         <FaceStudio
+          model={project.imageModel ?? 'minimax-h3-image-int8'}
+          onModelChange={(imageModel) => update({ ...project, imageModel })}
           hasApiKey={Boolean(credentialsQuery.data?.hasOpenAiKey)}
           onClose={() => setFaceStudioOpen(false)}
           onSaveKey={async (key) => {

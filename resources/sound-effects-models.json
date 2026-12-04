@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "mmaudio",
+      "title": "MMAudio",
+      "variant": "large_44k_v2",
+      "repository": "hkchengrex/MMAudio",
+      "codeRepository": "https://github.com/hkchengrex/MMAudio",
+      "codeCommit": "974010a026c731054592d8f777218bd9d85a6c24",
+      "sampleRate": 44100,
+      "channels": 1,
+      "minSeconds": 1,
+      "maxSeconds": 12,
+      "defaultSeconds": 8,
+      "supportsNegativePrompt": true,
+      "gated": false,
+      "approxVramGb": 6,
+      "downloadGb": 10.8,
+      "runtime": "torch 2.5.1 + CUDA 12.1 (bfloat16)",
+      "licence": "Code MIT; weights CC-BY-NC 4.0 (non-commercial); text encoder apple/DFN5B-CLIP-ViT-H-14-384 under the Apple AMLR licence; vocoder nvidia/bigvgan_v2_44khz_128band_512x under the MIT licence",
+      "licenceUrl": "https://huggingface.co/hkchengrex/MMAudio",
+      "requirements": "sound-effects-mmaudio-requirements.txt",
+      "files": [
+        {
+          "url": "https://huggingface.co/hkchengrex/MMAudio/resolve/main/weights/mmaudio_large_44k_v2.pth",
+          "path": "mmaudio/weights/mmaudio_large_44k_v2.pth",
+          "md5": "01ad4464f049b2d7efdaa4c1a59b8dfe"
+        },
+        {
+          "url": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/v1-44.pth",
+          "path": "mmaudio/ext_weights/v1-44.pth",
+          "md5": "fab020275fa44c6589820ce025191600"
+        },
+        {
+          "url": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/synchformer_state_dict.pth",
+          "path": "mmaudio/ext_weights/synchformer_state_dict.pth",
+          "md5": "5b2f5594b0730f70e41e549b7c94390c"
+        }
+      ],
+      "hubFiles": [
+        {
+          "repo": "apple/DFN5B-CLIP-ViT-H-14-384",
+          "revision": "01b771ed0d1395ca5ffdd279897d665ebe00dfd2",
+          "files": ["open_clip_config.json", "open_clip_pytorch_model.bin"]
+        },
+        {
+          "repo": "nvidia/bigvgan_v2_44khz_128band_512x",
+          "revision": "95a9d1dcb12906c03edd938d77b9333d6ded7dfb",
+          "files": ["config.json", "bigvgan_generator.pt"]
+        }
+      ],
+      "noDepsPackages": []
+    },
+    {
+      "id": "audiogen",
+      "title": "AudioGen medium",
+      "variant": "facebook/audiogen-medium",
+      "repository": "facebook/audiogen-medium",
+      "codeRepository": "https://github.com/facebookresearch/audiocraft",
+      "codeCommit": "audiocraft==1.3.0 (PyPI)",
+      "sampleRate": 16000,
+      "channels": 1,
+      "minSeconds": 1,
+      "maxSeconds": 10,
+      "defaultSeconds": 5,
+      "supportsNegativePrompt": false,
+      "gated": false,
+      "approxVramGb": 8,
+      "downloadGb": 7.9,
+      "runtime": "torch 2.1.0 + CUDA 12.1 (float32 weights, fp16 autocast)",
+      "licence": "Weights CC-BY-NC 4.0 (non-commercial); audiocraft code MIT; text encoder t5-large (AudioGen medium conditions on t5-large) Apache 2.0",
+      "licenceUrl": "https://huggingface.co/facebook/audiogen-medium",
+      "requirements": "sound-effects-audiogen-requirements.txt",
+      "files": [],
+      "hubFiles": [
+        {
+          "repo": "facebook/audiogen-medium",
+          "revision": "1277dd7dfd8fa57a205a70acc5de0ee90804502f",
+          "files": ["state_dict.bin", "compression_state_dict.bin"]
+        },
+        {
+          "repo": "t5-base",
+          "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1",
+          "files": ["config.json", "generation_config.json", "model.safetensors", "spiece.model", "tokenizer.json"]
+        },
+        {
+          "repo": "t5-large",
+          "revision": "150ebc2c4b72291e770f58e6057481c8d2ed331a",
+          "files": ["config.json", "generation_config.json", "model.safetensors", "spiece.model", "tokenizer.json"]
+        }
+      ],
+      "noDepsPackages": ["audiocraft==1.3.0"]
+    },
+    {
+      "id": "stable-audio-open",
+      "title": "Stable Audio Open 1.0",
+      "variant": "stabilityai/stable-audio-open-1.0",
+      "repository": "stabilityai/stable-audio-open-1.0",
+      "codeRepository": "https://github.com/huggingface/diffusers (StableAudioPipeline)",
+      "codeCommit": "diffusers (PyPI, pinned in requirements)",
+      "sampleRate": 44100,
+      "channels": 2,
+      "minSeconds": 1,
+      "maxSeconds": 47,
+      "defaultSeconds": 10,
+      "supportsNegativePrompt": true,
+      "gated": true,
+      "approxVramGb": 8,
+      "downloadGb": 5.9,
+      "runtime": "torch 2.5.1 + CUDA 12.1 (float16)",
+      "licence": "Stability AI Community License (own commercial-use conditions; read the licence on the model page)",
+      "licenceUrl": "https://huggingface.co/stabilityai/stable-audio-open-1.0",
+      "requirements": "sound-effects-stable-audio-open-requirements.txt",
+      "files": [],
+      "hubFiles": [
+        {
+          "repo": "stabilityai/stable-audio-open-1.0",
+          "revision": "f21265c1e2710b3bd2386596943f0007f55f802e",
+          "files": [
+            "model_index.json",
+            "scheduler/scheduler_config.json",
+            "text_encoder/config.json",
+            "text_encoder/model.safetensors",
+            "tokenizer/special_tokens_map.json",
+            "tokenizer/spiece.model",
+            "tokenizer/tokenizer.json",
+            "tokenizer/tokenizer_config.json",
+            "transformer/config.json",
+            "transformer/diffusion_pytorch_model.safetensors",
+            "vae/config.json",
+            "vae/diffusion_pytorch_model.safetensors",
+            "projection_model/config.json",
+            "projection_model/diffusion_pytorch_model.safetensors"
+          ]
+        }
+      ],
+      "noDepsPackages": []
+    }
+  ]
+}

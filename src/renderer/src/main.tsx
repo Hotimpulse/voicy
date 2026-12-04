@@ -1,47 +1,52 @@
+import type { JSX } from 'react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import { DocsPage } from './pages/docs/DocsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 import { SummariesPage } from './pages/summaries/SummariesPage';
-import { MusicLoopPage } from './pages/music-loop/MusicLoopPage';
-import { RoughCutPage } from './pages/rough-cut/RoughCutPage';
-import { ChatTtsPage } from './pages/chat-tts/ChatTtsPage';
-import { VideoSubtitlesPage } from './pages/video-subtitles/VideoSubtitlesPage';
+import { MediaWorkspace } from './pages/media/MediaWorkspace';
 import { ThumbnailPage } from './pages/thumbnail/ThumbnailPage';
+import { DownloaderPage } from './pages/downloader/DownloaderPage';
+import { ModelsPage } from './pages/models/ModelsPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { OverlayWidget } from './widgets/overlay/OverlayWidget';
 import './app/button-tokens.scss';
 import './app/styles.css';
+import './app/layout.css';
+import { AppSidebar } from './widgets/app/AppSidebar';
+import { AppTopBar } from './widgets/app/AppTopBar';
+import { SidebarProvider } from './shared/ui/sidebar';
+import { getAppView } from './shared/model/navigation';
+import type { DictationState } from '../../shared/types';
 
 const queryClient = new QueryClient();
 
-function getView():
-  | 'overlay'
-  | 'settings'
-  | 'summaries'
-  | 'video-subtitles'
-  | 'rough-cut'
-  | 'music-loop'
-  | 'chat-tts'
-  | 'thumbnail'
-  | 'docs' {
-  const hash = window.location.hash.replace('#', '').replace('/', '');
-  const path = window.location.pathname.replace('/', '');
-  const route = hash || path || 'settings';
-  if (route === 'overlay') return 'overlay';
-  if (route === 'summaries') return 'summaries';
-  if (route === 'video-subtitles') return 'video-subtitles';
-  if (route === 'rough-cut') return 'rough-cut';
-  if (route === 'music-loop') return 'music-loop';
-  if (route === 'chat-tts') return 'chat-tts';
-  if (route === 'thumbnail') return 'thumbnail';
-  if (route === 'docs' || route === 'progress') return 'docs';
-  return 'settings';
+function getView() {
+  return getAppView(window.location.hash, window.location.pathname);
 }
 
 function App(): JSX.Element {
   const [view, setView] = useState(getView);
+  const [state, setState] = useState<DictationState>({ status: 'idle' });
+  useEffect(() => {
+    let mounted = true;
+    const unsubscribe = window.voicy.onDictationState((next) => {
+      if (mounted) setState(next);
+    });
+    void window.voicy.getDictationState().then((next) => {
+      if (mounted) setState(next);
+    });
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
+  const [visited, setVisited] = useState(() => new Set([getView()]));
+
+  useEffect(() => {
+    setVisited((current) => (current.has(view) ? current : new Set([...current, view])));
+  }, [view]);
 
   useEffect(() => {
     const onRouteChange = (): void => setView(getView());
@@ -63,32 +68,44 @@ function App(): JSX.Element {
   // Keep every workspace mounted after it has loaded. A tab change now only hides
   // the view, so an in-flight IPC request retains its progress and result state.
   return (
-    <>
-      <div hidden={view !== 'settings'}>
-        <SettingsPage />
+    <SidebarProvider>
+      <AppSidebar activeView={view} />
+      <div className="app-workspace">
+        <AppTopBar activeView={view} state={state} />
+        <div className="app-views">
+          <div className="app-view" hidden={view !== 'settings'}>
+            {view === 'settings' || visited.has('settings') ? <SettingsPage /> : null}
+          </div>
+          <div className="app-view" hidden={view !== 'summaries'}>
+            {view === 'summaries' || visited.has('summaries') ? <SummariesPage /> : null}
+          </div>
+          <div className="app-view" hidden={view !== 'video'}>
+            {view === 'video' || visited.has('video') ? (
+              <MediaWorkspace domain="video" visible={view === 'video'} />
+            ) : null}
+          </div>
+          <div className="app-view" hidden={view !== 'audio'}>
+            {view === 'audio' || visited.has('audio') ? (
+              <MediaWorkspace domain="audio" visible={view === 'audio'} />
+            ) : null}
+          </div>
+          <div className="app-view" hidden={view !== 'thumbnail'}>
+            {view === 'thumbnail' || visited.has('thumbnail') ? <ThumbnailPage /> : null}
+          </div>
+          <div className="app-view" hidden={view !== 'downloader'}>
+            {view === 'downloader' || visited.has('downloader') ? (
+              <DownloaderPage active={view === 'downloader'} />
+            ) : null}
+          </div>
+          <div className="app-view" hidden={view !== 'docs'}>
+            {view === 'docs' || visited.has('docs') ? <DocsPage /> : null}
+          </div>
+          <div className="app-view" hidden={view !== 'models'}>
+            {view === 'models' || visited.has('models') ? <ModelsPage /> : null}
+          </div>
+        </div>
       </div>
-      <div hidden={view !== 'summaries'}>
-        <SummariesPage />
-      </div>
-      <div hidden={view !== 'video-subtitles'}>
-        <VideoSubtitlesPage />
-      </div>
-      <div hidden={view !== 'rough-cut'}>
-        <RoughCutPage />
-      </div>
-      <div hidden={view !== 'music-loop'}>
-        <MusicLoopPage />
-      </div>
-      <div hidden={view !== 'chat-tts'}>
-        <ChatTtsPage />
-      </div>
-      <div hidden={view !== 'thumbnail'}>
-        <ThumbnailPage />
-      </div>
-      <div hidden={view !== 'docs'}>
-        <DocsPage />
-      </div>
-    </>
+    </SidebarProvider>
   );
 }
 

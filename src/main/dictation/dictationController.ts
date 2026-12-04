@@ -1,27 +1,29 @@
+import { randomUUID } from 'node:crypto';
 import type { ConfigStore } from '../config/configStore';
 import type { ModelManager } from '../models/modelManager';
 import type { RecordingStore } from '../recordings/recordingStore';
+import { DictationAudioStore } from '../recordings/dictationAudioStore';
 import type { WhisperRuntimeManager } from '../runtime/whisperRuntimeManager';
 import type { WindowManager } from '../windows/windowManager';
 import type { AppConfig, DictationState, StreamingAudioPayload, TranscribeAudioPayload } from '../../shared/types';
 import { LocalWhisperTranscriber } from '../transcription/localWhisperTranscriber';
-import {
-  StreamingDictationTranscriber,
-  type LiveTranscriptUpdate,
-} from '../transcription/streamingDictationTranscriber';
-import { LiveTextInserter } from '../insertion/pasteText';
+import { FinalTextInserter } from '../insertion/pasteText';
 import { cleanTranscript } from './textCleanup';
-import { randomUUID } from 'node:crypto';
+
+interface DictationSession {
+  id: string;
+  audio: DictationAudioStore;
+  config: AppConfig;
+  abort: AbortController;
+  claimed: boolean;
+}
 
 export class DictationController {
   private state: DictationState = { status: 'idle' };
   private readonly local: LocalWhisperTranscriber;
-  private readonly streaming: StreamingDictationTranscriber;
-  private readonly liveText = new LiveTextInserter();
-  private transcriptionAttempt = 0;
+  private readonly output = new FinalTextInserter();
   private sequence = 0;
-  private activeSessionId?: string;
-  private streamingConfigFingerprint = '';
+  private session?: DictationSession;
 
   constructor(
     private readonly configStore: ConfigStore,
@@ -31,7 +33,6 @@ export class DictationController {
     private readonly recordings: RecordingStore
   ) {
     this.local = new LocalWhisperTranscriber(models, runtime);
-    this.streaming = new StreamingDictationTranscriber(models, runtime, (update) => this.handleLiveUpdate(update));
   }
 
   getSnapshot(): DictationState {
@@ -40,173 +41,133 @@ export class DictationController {
 
   startRecording(): void {
     if (this.state.status === 'recording' || this.state.status === 'processing') return;
-    if (this.configStore.get().audio.muted) {
+    const config = structuredClone(this.configStore.get());
+    if (config.audio.muted) {
       this.setState({ status: 'idle', message: 'Microphone muted' });
       return;
     }
-    const sessionId = randomUUID();
-    this.activeSessionId = sessionId;
-    this.liveText.beginSession(sessionId);
-    const config = this.configStore.get();
-    this.setState({
-      status: 'recording',
-      message: config.local.streamingEnabled ? 'Loading live model' : 'Listening',
-      sessionId,
-      liveStatus: config.local.streamingEnabled ? 'warming' : 'disabled',
-    });
-    this.streaming.startSession(sessionId, config);
-    this.windows.sendRecordingCommand({ action: 'start', sessionId });
+    const id = randomUUID();
+    this.session = { id, audio: new DictationAudioStore(id), config, abort: new AbortController(), claimed: false };
+    this.output.beginSession(id);
+    this.setState({ status: 'recording', message: 'Listening — press Stop when finished', sessionId: id });
+    this.windows.sendRecordingCommand({ action: 'start', sessionId: id });
   }
 
   stopRecording(): void {
-    if (this.state.status !== 'recording') return;
-    const sessionId = this.activeSessionId;
-    if (!sessionId) return;
-    this.setState({
-      ...this.state,
-      status: 'processing',
-      message: this.configStore.get().local.accurateFinalPass
-        ? 'Refining with final model'
-        : 'Finalizing live transcript',
-      sessionId,
-    });
-    this.windows.sendRecordingCommand({ action: 'stop', sessionId });
+    if (this.state.status !== 'recording' || !this.session) return;
+    this.setState({ status: 'processing', message: 'Finishing recording', sessionId: this.session.id });
+    this.windows.sendRecordingCommand({ action: 'stop', sessionId: this.session.id });
   }
 
   toggleRecording(): void {
     if (this.state.status === 'recording') this.stopRecording();
     else if (this.state.status === 'processing') this.cancelTranscription();
-    else if (this.state.status === 'idle' || this.state.status === 'error') this.startRecording();
+    else this.startRecording();
   }
 
   cancelTranscription(): void {
-    if (this.state.status !== 'processing') return;
-    this.transcriptionAttempt += 1;
-    this.local.cancel();
-    this.streaming.cancelSession(this.activeSessionId);
-    void this.liveText.cancelSession(this.activeSessionId);
-    this.setState({ status: 'idle', message: 'Transcription cancelled' });
-    this.activeSessionId = undefined;
+    if (this.state.status !== 'processing' || !this.session) return;
+    const session = this.session;
+    this.invalidate(session);
+    this.setState({ status: 'idle', message: `Transcription cancelled. Audio kept in ${session.audio.folder}` });
   }
 
   setError(message: string, sessionId?: string): void {
-    if (sessionId && sessionId !== this.activeSessionId) return;
-    this.streaming.cancelSession(sessionId ?? this.activeSessionId);
-    void this.liveText.cancelSession(sessionId ?? this.activeSessionId);
-    this.setState({ status: 'error', message });
-    this.activeSessionId = undefined;
+    const session = this.session;
+    if (!session) {
+      if (!sessionId) this.setState({ status: 'error', message });
+      return;
+    }
+    if (sessionId && sessionId !== session.id) return;
+    if (this.state.status === 'recording') this.windows.sendRecordingCommand({ action: 'stop', sessionId: session.id });
+    this.invalidate(session);
+    this.setState({ status: 'error', message: `${message}. Audio kept in ${session.audio.folder}` });
   }
 
   finishWithoutAudio(sessionId?: string): void {
-    if (sessionId && sessionId !== this.activeSessionId) return;
-    if (this.state.status === 'recording' || this.state.status === 'processing') {
-      this.setState({ status: 'idle', message: 'No speech detected' });
-      this.streaming.cancelSession(sessionId ?? this.activeSessionId);
-      void this.liveText.cancelSession(sessionId ?? this.activeSessionId);
-      this.activeSessionId = undefined;
-    }
+    if (!this.session || (sessionId && sessionId !== this.session.id)) return;
+    this.invalidate(this.session);
+    this.setState({ status: 'idle', message: 'No speech detected' });
   }
 
   async transcribeAndPaste(payload: TranscribeAudioPayload): Promise<string> {
-    if (this.state.status !== 'processing' || payload.sessionId !== this.activeSessionId) return '';
-    const attempt = ++this.transcriptionAttempt;
-    const config = this.configStore.get();
-    this.setState({
-      ...this.state,
-      status: 'processing',
-      message: config.local.accurateFinalPass ? `Refining with ${config.local.modelId}` : 'Finalizing live transcript',
-    });
+    const session = this.session;
+    if (this.state.status !== 'processing' || !session || payload.sessionId !== session.id || session.claimed)
+      return '';
+    session.claimed = true;
+    const current = (): boolean => this.session === session && !session.abort.signal.aborted;
     try {
-      const liveText = await this.streaming.finishSession(payload.sessionId, !config.local.accurateFinalPass);
-      let text = liveText;
-      let finalPassError: unknown;
-      if (config.local.accurateFinalPass || !text) {
+      const paths = await session.audio.finish();
+      if (!current()) return '';
+      const parts: string[] = [];
+      for (const [index, path] of paths.entries()) {
+        if (!current()) return '';
+        this.setState({
+          status: 'processing',
+          sessionId: session.id,
+          message: `Transcribing ${index + 1} of ${paths.length}`,
+        });
+        const raw = await this.local.transcribeFile(path, session.config, session.abort.signal);
+        if (!current()) return '';
+        parts.push(raw);
+      }
+      const text = cleanTranscript(parts.join(' '));
+      if (!current()) return '';
+      let historyFailed = false;
+      if (text) {
         try {
-          const raw = await this.local.transcribe(payload, config);
-          text = cleanTranscript(raw);
-        } catch (error) {
-          finalPassError = error;
+          await this.recordings.saveTranscript(text);
+        } catch {
+          historyFailed = true;
         }
       }
-      if (attempt !== this.transcriptionAttempt || payload.sessionId !== this.activeSessionId) return '';
-
-      if (!text && finalPassError) throw finalPassError;
-
-      await this.liveText.finishSession(payload.sessionId, text);
-
-      if (text) {
-        await this.recordings.saveTranscript(text);
-      }
-
-      this.setState({
-        status: 'idle',
-        lastText: text,
-        message: finalPassError ? 'Final pass failed; used the live transcript' : undefined,
-      });
-      this.activeSessionId = undefined;
+      if (!current()) return '';
+      await this.output.finishSession(session.id, text);
+      if (!current()) return '';
+      this.session = undefined;
+      const message = historyFailed
+        ? `Transcript copied, but history could not be saved. Audio kept in ${session.audio.folder}`
+        : !text && paths.length
+          ? `No speech detected. Audio kept in ${session.audio.folder}`
+          : text
+            ? 'Transcript copied'
+            : 'No speech detected';
+      this.setState({ status: 'idle', lastText: text, message });
+      if (!historyFailed && (text || !paths.length)) await session.audio.discard().catch(() => undefined);
       return text;
     } catch (error) {
-      await this.liveText.cancelSession(payload.sessionId);
-      if (attempt !== this.transcriptionAttempt || payload.sessionId !== this.activeSessionId) return '';
-      const message = error instanceof Error ? error.message : 'Transcription failed';
-      this.setState({ status: 'error', message });
+      if (!current()) return '';
+      this.setError(error instanceof Error ? error.message : 'Transcription failed', session.id);
       throw error;
     }
   }
 
-  pushStreamingAudio(payload: StreamingAudioPayload): void {
-    if (this.state.status !== 'recording' || payload.sessionId !== this.activeSessionId) return;
-    this.streaming.pushAudio(payload);
-  }
-
-  prepare(): void {
-    const config = this.configStore.get();
-    this.streamingConfigFingerprint = getStreamingFingerprint(config);
-    void this.streaming.prepare(config).catch(() => undefined);
-  }
-
-  reconfigure(config: AppConfig): void {
-    const fingerprint = getStreamingFingerprint(config);
-    if (fingerprint === this.streamingConfigFingerprint) return;
-    this.streamingConfigFingerprint = fingerprint;
-    void this.streaming.reconfigure(config).catch(() => undefined);
+  async pushRecordingAudio(payload: StreamingAudioPayload): Promise<void> {
+    const session = this.session;
+    // Stop changes state before the recorder flushes its tail; accept it until finish claims the session.
+    if (!session || payload.sessionId !== session.id || session.claimed) return;
+    try {
+      await session.audio.append(payload);
+    } catch (error) {
+      if (this.session === session)
+        this.setError(error instanceof Error ? error.message : 'Could not save recording audio', session.id);
+      throw error;
+    }
   }
 
   dispose(): void {
-    this.local.cancel();
-    this.streaming.dispose();
-    this.liveText.dispose();
+    if (this.session) this.invalidate(this.session);
   }
 
-  private handleLiveUpdate(update: LiveTranscriptUpdate): void {
-    if (this.state.status !== 'recording' || update.sessionId !== this.activeSessionId) return;
-    void this.liveText.update(update.sessionId, update.text).catch(() => undefined);
-    this.setState({
-      ...this.state,
-      status: 'recording',
-      sessionId: update.sessionId,
-      message: update.message ?? (update.status === 'ready' ? 'Listening' : this.state.message),
-      partialText: update.text,
-      liveStatus: update.status,
-      liveLatencyMs: update.latencyMs ?? this.state.liveLatencyMs,
-    });
+  private invalidate(session: DictationSession): void {
+    session.abort.abort();
+    this.output.cancelSession(session.id);
+    this.session = undefined;
+    void session.audio.finish().catch(() => undefined);
   }
 
   private setState(state: DictationState): void {
     this.state = { ...state, sequence: ++this.sequence };
     this.windows.sendState(this.state);
   }
-}
-
-function getStreamingFingerprint(config: AppConfig): string {
-  return JSON.stringify({
-    outputMode: config.output.mode,
-    liveModelId: config.local.liveModelId,
-    streamingEnabled: config.local.streamingEnabled,
-    whisperExecutablePath: config.local.whisperExecutablePath,
-    language: config.local.language,
-    threads: config.local.threads,
-    useGpu: config.local.useGpu,
-    flashAttention: config.local.flashAttention,
-  });
 }

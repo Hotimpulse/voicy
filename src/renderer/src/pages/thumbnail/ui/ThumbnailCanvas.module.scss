@@ -3,10 +3,10 @@
 .workspace {
   min-width: 0;
   padding: 0;
-  border: 1px solid rgba(207, 216, 255, 0.11);
+  border: 1px solid $border-default;
   border-radius: 14px;
   overflow: hidden;
-  background: #111a31;
+  background: $surface-panel;
 }
 .toolbar {
   height: 46px;
@@ -14,8 +14,8 @@
   align-items: center;
   gap: 16px;
   padding: 0 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #9faac5;
+  border-bottom: 1px solid $border-divider;
+  color: $text-muted;
   font-size: 12px;
 }
 .toolbar span {
@@ -31,7 +31,7 @@
   display: grid;
   place-items: center;
   padding: clamp(14px, 3vw, 40px);
-  background-color: #10182d;
+  background-color: $surface-inset;
   background-image:
     linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
     linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
@@ -109,7 +109,7 @@
 .groupControls {
   position: absolute;
   pointer-events: none;
-  outline: 2px solid #e069ff;
+  outline: 2px solid $accent;
   outline-offset: 4px;
 }
 .scaleHandle,
@@ -119,7 +119,7 @@
   pointer-events: auto;
   border: 2px solid #fff;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
-  background: #a860ec;
+  background: $accent;
 }
 .scaleHandle {
   width: 11px;
@@ -156,7 +156,7 @@
   transform: translateX(-50%);
   border-radius: 50%;
   padding: 0;
-  color: #fff;
+  color: $button-primary-foreground;
   cursor: grab;
   font-size: 16px;
   line-height: 1;
@@ -168,7 +168,7 @@
   width: 2px;
   height: 12px;
   transform: translateX(-50%);
-  background: #d8b2ff;
+  background: $accent;
   content: '';
 }
 .rotateHandle:active {
@@ -180,10 +180,10 @@
   display: grid;
   min-width: 146px;
   overflow: hidden;
-  border: 1px solid rgba(209, 173, 255, 0.7);
+  border: 1px solid $border-control;
   border-radius: 7px;
   padding: 4px;
-  background: #17132b;
+  background: $surface-panel;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 .contextMenu button {
@@ -191,7 +191,7 @@
   border: 0;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline-compact;
-  color: #e8e4f8;
+  color: $text-primary;
   text-align: left;
   background: transparent;
   cursor: pointer;
@@ -199,5 +199,5 @@
   font-weight: $button-font-weight;
 }
 .contextMenu button:hover {
-  background: #43326a;
+  background: $surface-hover;
 }

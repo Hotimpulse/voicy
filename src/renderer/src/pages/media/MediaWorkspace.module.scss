@@ -1,0 +1,89 @@
+.workspace {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px 16px;
+  flex-shrink: 0;
+  h1 {
+    margin: 0;
+    font-size: 24px;
+  }
+  p {
+    color: #929fb3;
+    font-size: 13px;
+    margin: 7px 0 0;
+  }
+}
+.guide {
+  color: #b6c4d9;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 28px 14px;
+  border-bottom: 1px solid #252b36;
+  overflow-x: auto;
+  flex-shrink: 0;
+  a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #9daac0;
+    text-decoration: none;
+    font-size: 13px;
+    white-space: nowrap;
+    &:hover {
+      background: #1b202b;
+      color: #eef1f7;
+    }
+    &[aria-current] {
+      color: #a0efac;
+      border-color: #36513d;
+      background: #192b22;
+    }
+  }
+}
+.content {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  > section[hidden] {
+    display: none;
+  }
+  > section > :global(.settings-shell) {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 22px 28px 32px;
+    background: #0f1117;
+  }
+  > section > :global(.settings-shell) > :global(.settings-header) {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .header {
+    padding: 18px;
+  }
+  .tabs {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .content > section > :global(.settings-shell) {
+    padding: 18px;
+  }
+}

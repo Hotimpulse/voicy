@@ -53,6 +53,8 @@ export class ProcessRunner {
           env: options.env,
           stdio: ['ignore', 'pipe', 'pipe'],
         });
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         const append = (current: string, chunk: Buffer | string): string => `${current}${String(chunk)}`.slice(-limit);
         child.stdout.on('data', (chunk) => {
           stdout = append(stdout, chunk);
@@ -64,9 +66,15 @@ export class ProcessRunner {
         });
 
         const terminate = (): void => {
+          if (aborted) return;
           aborted = true;
-          child.kill();
-          hardKill = setTimeout(() => killTree(child.pid), options.killGraceMs ?? 1500);
+          if (process.platform === 'win32') {
+            killTree(child.pid, () => child.kill());
+            hardKill = setTimeout(() => child.kill(), options.killGraceMs ?? 1500);
+          } else {
+            child.kill();
+            hardKill = setTimeout(() => killTree(child.pid), options.killGraceMs ?? 1500);
+          }
         };
         const onAbort = (): void => terminate();
         options.signal?.addEventListener('abort', onAbort, { once: true });
@@ -82,7 +90,8 @@ export class ProcessRunner {
           finish();
           reject(new ProcessError(error.message, options.category, options.jobId, undefined, stderr.trim()));
         });
-        child.once('exit', (code) => {
+        // close follows the final stdout/stderr bytes; exit can truncate JSON reports.
+        child.once('close', (code) => {
           finish();
           if (aborted) {
             const reason = options.signal?.aborted ? 'cancelled' : 'timed out';
@@ -116,10 +125,14 @@ export class ProcessRunner {
   }
 }
 
-function killTree(pid: number | undefined): void {
+function killTree(pid: number | undefined, fallback?: () => void): void {
   if (!pid) return;
   if (process.platform === 'win32') {
     const killer = spawn('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+    killer.once('error', () => fallback?.());
+    killer.once('exit', (code) => {
+      if (code !== 0) fallback?.();
+    });
     killer.unref();
   } else {
     try {

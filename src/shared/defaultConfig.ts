@@ -1,7 +1,7 @@
 import type { AppConfig } from './types';
 
 export const defaultConfig: AppConfig = {
-  schemaVersion: 13,
+  schemaVersion: 15,
   activationMode: 'toggle',
   hotkey: 'CommandOrControl+Shift+Space',
   summaries: {
@@ -48,10 +48,22 @@ export const defaultConfig: AppConfig = {
     fadeOutSeconds: 4,
     crossfadeSeconds: 4,
   },
+  downloader: {
+    outputDirectory: '',
+    ytDlpPath: '',
+    preferredVideoHeight: 1080,
+    preferredAudioBitrate: 128,
+  },
   chatTts: {
     enabled: false,
+    engine: 'f5',
     relayUrl: 'wss://your-domain.example/chat-relay',
     pythonPath: '.venv-f5\\Scripts\\python.exe',
+    qwenPythonPath: '.venv-qwen\\Scripts\\python.exe',
+    qwenCachePath: '',
+    qwenSpeaker: 'Ryan',
+    qwenLanguage: 'Auto',
+    qwenInstruction: '',
     referenceAudioPath: '',
     referenceText: '',
     includeUsername: true,

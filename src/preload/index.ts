@@ -1,4 +1,12 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { ModelRepositoryLibrary } from '../shared/modelRepositories';
+import type {
+  FaceSwapModel,
+  FaceSwapRequest,
+  FaceSwapResult,
+  FaceSwapSettings,
+  FaceSwapStatus,
+} from '../shared/faceSwap';
 import type {
   AppConfig,
   AppConfigPatch,
@@ -12,6 +20,11 @@ import type {
   MusicLoopOptions,
   MusicLoopProgress,
   MusicLoopResult,
+  MediaDownloadInfo,
+  MediaDownloadRequest,
+  MediaDownloadHistoryEntry,
+  MediaDownloadBatchResult,
+  MediaDownloaderStatus,
   RecordingTextFile,
   RecordingCommand,
   RoughCutOptions,
@@ -20,6 +33,7 @@ import type {
   RoughCutProgress,
   RoughCutScriptItem,
   RoughCutResult,
+  SaveVoiceVariantInput,
   RuntimeStatus,
   StreamingAudioPayload,
   TranscribeAudioPayload,
@@ -31,9 +45,61 @@ import type {
   ThumbnailLayer,
   ThumbnailProject,
   UpdateStatus,
+  VoiceVariant,
 } from '../shared/types';
+import type {
+  SoundEffectsBatchRequest,
+  SoundEffectsRequest,
+  SoundEffectsRunResult,
+  SoundEffectsSettings,
+  SoundEffectsStatus,
+} from '../shared/soundEffects';
 
 const api = {
+  listModelRepositories: () => ipcRenderer.invoke('model-repositories:list') as Promise<ModelRepositoryLibrary>,
+  checkModelRepositories: (id?: string) =>
+    ipcRenderer.invoke('model-repositories:check', id) as Promise<ModelRepositoryLibrary>,
+  updateModelRepository: (id: string, revision: string) =>
+    ipcRenderer.invoke('model-repositories:update', id, revision) as Promise<ModelRepositoryLibrary>,
+  rollbackModelRepository: (id: string) =>
+    ipcRenderer.invoke('model-repositories:rollback', id) as Promise<ModelRepositoryLibrary>,
+  getFaceSwapSettings: () => ipcRenderer.invoke('face-swap:settings') as Promise<FaceSwapSettings>,
+  saveFaceSwapSettings: (settings: FaceSwapSettings) =>
+    ipcRenderer.invoke('face-swap:save-settings', settings) as Promise<FaceSwapSettings>,
+  getFaceSwapStatus: () => ipcRenderer.invoke('face-swap:status') as Promise<FaceSwapStatus>,
+  installFaceSwapModel: (model: FaceSwapModel) =>
+    ipcRenderer.invoke('face-swap:install', model) as Promise<FaceSwapStatus>,
+  generateFaceSwap: (request: FaceSwapRequest) =>
+    ipcRenderer.invoke('face-swap:generate', request) as Promise<FaceSwapResult>,
+  pickFaceSwapFile: (kind: 'source' | 'target' | 'root' | 'output') =>
+    ipcRenderer.invoke('face-swap:pick', kind) as Promise<string>,
+  getSoundEffectsStatus: () => ipcRenderer.invoke('sound-effects:status') as Promise<SoundEffectsStatus>,
+  saveSoundEffectsSettings: (settings: Partial<SoundEffectsSettings>) =>
+    ipcRenderer.invoke('sound-effects:save-settings', settings) as Promise<SoundEffectsSettings>,
+  installSoundEffectsModel: (model: string) =>
+    ipcRenderer.invoke('sound-effects:install', model) as Promise<SoundEffectsStatus>,
+  generateSoundEffects: (request: SoundEffectsRequest) =>
+    ipcRenderer.invoke('sound-effects:generate', request) as Promise<SoundEffectsRunResult>,
+  runSoundEffectsBatch: (request: SoundEffectsBatchRequest) =>
+    ipcRenderer.invoke('sound-effects:batch', request) as Promise<SoundEffectsRunResult>,
+  pickSoundEffectsList: () => ipcRenderer.invoke('sound-effects:pick-list') as Promise<string>,
+  pickSoundEffectsFolder: (purpose: 'root' | 'output') =>
+    ipcRenderer.invoke('sound-effects:pick-folder', purpose) as Promise<string>,
+  openSoundEffectsOutput: () => ipcRenderer.invoke('sound-effects:open-output') as Promise<string>,
+  getDownloaderStatus: () => ipcRenderer.invoke('downloader:status') as Promise<MediaDownloaderStatus>,
+  listDownloadHistory: () => ipcRenderer.invoke('downloader:history') as Promise<MediaDownloadHistoryEntry[]>,
+  readDownloadClipboard: () => ipcRenderer.invoke('downloader:clipboard') as Promise<string>,
+  inspectDownloadUrl: (url: string) => ipcRenderer.invoke('downloader:inspect', url) as Promise<MediaDownloadInfo>,
+  prepareDownloadPreview: (url: string) => ipcRenderer.invoke('downloader:preview', url) as Promise<string>,
+  releaseDownloadPreview: (path: string) => ipcRenderer.invoke('downloader:release-preview', path) as Promise<void>,
+  downloadMedia: (request: MediaDownloadRequest) =>
+    ipcRenderer.invoke('downloader:download', request) as Promise<MediaDownloadHistoryEntry>,
+  downloadRecentMedia: (url: string, count: number) =>
+    ipcRenderer.invoke('downloader:batch', url, count) as Promise<MediaDownloadBatchResult>,
+  installDownloader: () => ipcRenderer.invoke('downloader:install') as Promise<MediaDownloaderStatus>,
+  openDownloadFolder: () => ipcRenderer.invoke('downloader:open-folder') as Promise<string>,
+  pickDownloadFolder: () => ipcRenderer.invoke('downloader:pick-folder') as Promise<string>,
+  pickDownloaderExecutable: () => ipcRenderer.invoke('downloader:pick-executable') as Promise<string>,
   getConfig: () => ipcRenderer.invoke('config:get') as Promise<AppConfig>,
   patchConfig: (patch: AppConfigPatch) => ipcRenderer.invoke('config:patch', patch) as Promise<AppConfig>,
   listModels: () => ipcRenderer.invoke('models:list') as Promise<WhisperModel[]>,
@@ -55,6 +121,7 @@ const api = {
   pickAudioFile: () => ipcRenderer.invoke('dialog:pick-audio') as Promise<string>,
   pickVoiceReference: () => ipcRenderer.invoke('dialog:pick-voice-reference') as Promise<string>,
   pickPythonExecutable: () => ipcRenderer.invoke('dialog:pick-python') as Promise<string>,
+  pickQwenCacheFolder: () => ipcRenderer.invoke('dialog:pick-qwen-cache') as Promise<string>,
   pickSubtitleOutputFolder: () => ipcRenderer.invoke('dialog:pick-output-folder') as Promise<string>,
   pickRoughCutOutputFolder: () => ipcRenderer.invoke('dialog:pick-rough-cut-output-folder') as Promise<string>,
   pickMusicOutputFolder: () => ipcRenderer.invoke('dialog:pick-music-output-folder') as Promise<string>,
@@ -70,7 +137,8 @@ const api = {
     ipcRenderer.invoke('dictation:no-audio', sessionId) as Promise<void>,
   reportRecordingError: (message: string, sessionId?: string) =>
     ipcRenderer.invoke('dictation:error', message, sessionId) as Promise<void>,
-  pushDictationAudio: (payload: StreamingAudioPayload) => ipcRenderer.send('dictation:audio', payload),
+  pushDictationAudio: (payload: StreamingAudioPayload) =>
+    ipcRenderer.invoke('dictation:audio', payload) as Promise<void>,
   transcribeAudio: (payload: TranscribeAudioPayload) =>
     ipcRenderer.invoke('dictation:transcribe', payload) as Promise<string>,
   listRecordings: () => ipcRenderer.invoke('recordings:list') as Promise<RecordingTextFile[]>,
@@ -111,6 +179,13 @@ const api = {
   testChatTtsVoice: (text?: string) => ipcRenderer.invoke('chat-tts:test-voice', text) as Promise<ChatTtsStatus>,
   exportChatTtsVoice: (text?: string) => ipcRenderer.invoke('chat-tts:export-voice', text) as Promise<string>,
   reconnectChatTts: () => ipcRenderer.invoke('chat-tts:reconnect') as Promise<void>,
+  transcribeVoiceReference: (audioPath: string) =>
+    ipcRenderer.invoke('chat-tts:transcribe-reference', audioPath) as Promise<string>,
+  listVoiceVariants: () => ipcRenderer.invoke('chat-tts:list-voices') as Promise<VoiceVariant[]>,
+  saveVoiceVariant: (input: SaveVoiceVariantInput) =>
+    ipcRenderer.invoke('chat-tts:save-voice', input) as Promise<{ voice: VoiceVariant; config: AppConfig }>,
+  loadVoiceVariant: (id: string) => ipcRenderer.invoke('chat-tts:load-voice', id) as Promise<AppConfig>,
+  deleteVoiceVariant: (id: string) => ipcRenderer.invoke('chat-tts:delete-voice', id) as Promise<void>,
   listThumbnailProjects: () => ipcRenderer.invoke('thumbnail:list') as Promise<ThumbnailProject[]>,
   createThumbnailProject: () => ipcRenderer.invoke('thumbnail:create') as Promise<ThumbnailProject>,
   saveThumbnailProject: (project: ThumbnailProject) =>
@@ -124,8 +199,10 @@ const api = {
     ipcRenderer.invoke('thumbnail:save-huggingface-token', token) as Promise<ThumbnailCredentialsStatus>,
   generateThumbnailTitles: (script: string, provider: 'local' | 'lm-studio') =>
     ipcRenderer.invoke('thumbnail:generate-titles', script, provider) as Promise<string[]>,
-  generateThumbnailFaces: (referenceDataUrl: string) =>
-    ipcRenderer.invoke('thumbnail:generate-faces', referenceDataUrl) as Promise<ThumbnailLayer[]>,
+  generateThumbnailImage: (prompt: string, model: import('../shared/types').ThumbnailImageModel) =>
+    ipcRenderer.invoke('thumbnail:generate-image', prompt, model) as Promise<ThumbnailLayer>,
+  generateThumbnailFaces: (referenceDataUrl: string, model?: import('../shared/types').ThumbnailImageModel) =>
+    ipcRenderer.invoke('thumbnail:generate-faces', referenceDataUrl, model) as Promise<ThumbnailLayer[]>,
   removeThumbnailBackground: (imageDataUrl: string) =>
     ipcRenderer.invoke('thumbnail:remove-background', imageDataUrl) as Promise<string>,
   installThumbnailRmbg: () => ipcRenderer.invoke('thumbnail:install-rmbg') as Promise<void>,

@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import {
   Check,
   Clock3,
@@ -11,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { AppConfig, MusicLoopProgress, MusicLoopResult } from '../../../../shared/types';
-import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function MusicLoopPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
@@ -115,7 +115,6 @@ export function MusicLoopPage(): JSX.Element {
   if (!config) {
     return (
       <main className="settings-shell">
-        <AppTopBar activeView="music-loop" />
         <section className="panel full-panel">
           <div className="panel-title">
             <RefreshCw size={18} />
@@ -128,12 +127,9 @@ export function MusicLoopPage(): JSX.Element {
 
   return (
     <main className="settings-shell">
-      <AppTopBar activeView="music-loop" />
-
       <header className="settings-header">
         <div>
-          <div className="eyebrow">Music Loop</div>
-          <h1>Extend a song to an exact edit length.</h1>
+          <h1>Music loop</h1>
         </div>
       </header>
 

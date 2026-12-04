@@ -1,12 +1,14 @@
-import { BookOpen, Check, Download, Menu, Radio, RefreshCw, TriangleAlert, X } from 'lucide-react';
+import type { JSX } from 'react';
+import { BookOpen, Check, Download, Radio, RefreshCw, TriangleAlert, X } from 'lucide-react';
+import { SidebarTrigger } from '../../shared/ui/sidebar';
+import { appNavigation, type AppView } from '../../shared/model/navigation';
 import type { DictationState } from '../../../../shared/types';
 import type { UpdateStatus } from '../../../../shared/types';
 import { useEffect, useState } from 'react';
 import { useJobs } from '../../shared/model/useJobs';
 
 interface AppTopBarProps {
-  activeView:
-    'settings' | 'summaries' | 'video-subtitles' | 'rough-cut' | 'music-loop' | 'chat-tts' | 'thumbnail' | 'docs';
+  activeView: AppView;
   state?: DictationState;
 }
 
@@ -38,49 +40,21 @@ export function AppTopBar({ activeView, state }: AppTopBarProps): JSX.Element {
   return (
     <div className="app-topbar">
       <div className="app-topbar-left">
-        <button
-          className="app-menu-button"
-          type="button"
-          onClick={() => void window.voicy.showAppMenu()}
-          title="Open menu"
-        >
-          <Menu size={18} />
-        </button>
-        <span className="app-wordmark">Voicy</span>
+        <SidebarTrigger />
+        <span className="app-breadcrumb">{appNavigation.find((item) => item.id === activeView)?.title}</span>
       </div>
-
-      <nav className="app-topbar-nav" aria-label="Voicy sections">
-        <a className={activeView === 'settings' ? 'active' : ''} href="#settings">
-          Settings
-        </a>
-        <a className={activeView === 'summaries' ? 'active' : ''} href="#summaries">
-          Summaries
-        </a>
-        <a className={activeView === 'video-subtitles' ? 'active' : ''} href="#video-subtitles">
-          Video Subs
-        </a>
-        <a className={activeView === 'rough-cut' ? 'active' : ''} href="#rough-cut">
-          Rough Cut
-        </a>
-        <a className={activeView === 'music-loop' ? 'active' : ''} href="#music-loop">
-          Music Loop
-        </a>
-        <a className={activeView === 'chat-tts' ? 'active' : ''} href="#chat-tts">
-          Chat TTS
-        </a>
-        <a className={activeView === 'thumbnail' ? 'active' : ''} href="#thumbnail">
-          Thumbnail
-        </a>
-        <a className={activeView === 'docs' ? 'active' : ''} href="#docs">
-          <BookOpen size={15} /> Docs
-        </a>
-      </nav>
-
       <div className="topbar-actions">
+        {activeView !== 'docs' ? (
+          <a className="topbar-docs-link" href={`#docs/${activeView}`} title="Documentation for this tool">
+            <BookOpen size={16} />
+            <span>Guide</span>
+          </a>
+        ) : null}
+
         {state ? (
           <div className={`topbar-status ${state.status}`}>
             <Radio size={15} />
-            <span>{state.message ?? state.status}</span>
+            <span>{state.message ?? (state.status === 'idle' ? 'Ready' : state.status)}</span>
           </div>
         ) : (
           <div className="topbar-status idle">

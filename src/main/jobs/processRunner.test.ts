@@ -23,4 +23,22 @@ describe('ProcessRunner', () => {
     });
     await expect(promise).rejects.toMatchObject({ name: 'ProcessError', category: 'hanging fixture' });
   });
+
+  it('captures the complete Unicode JSON report before resolving an exited process', async () => {
+    const expected = JSON.stringify({
+      title: 'Привет 🎤',
+      formats: Array.from({ length: 6000 }, (_, index) => ({ index, title: 'Качество' })),
+    });
+    const result = await new ProcessRunner().run({
+      command: process.execPath,
+      args: [
+        '-e',
+        "process.stdout.write(JSON.stringify({ title: 'Привет 🎤', formats: Array.from({ length: 6000 }, (_, index) => ({ index, title: 'Качество' })) }))",
+      ],
+      category: 'metadata fixture',
+      maxCaptureBytes: 2 * 1024 * 1024,
+      timeoutMs: 5000,
+    });
+    expect(JSON.parse(result.stdout)).toEqual(JSON.parse(expected));
+  });
 });

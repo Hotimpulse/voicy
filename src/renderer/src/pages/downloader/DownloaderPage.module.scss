@@ -1,0 +1,528 @@
+@use '../../app/variables' as v;
+
+.page {
+  color: v.$text-primary;
+}
+.page .header {
+  max-width: 1480px;
+  margin: 24px auto 22px;
+}
+.page .header > button,
+.page .linkForm button,
+.page .downloadBar > button {
+  width: auto;
+  flex-shrink: 0;
+}
+.page .downloadBar > button {
+  min-width: 160px;
+}
+.page .historyHeader > input {
+  width: 240px;
+  min-height: 34px;
+}
+.header {
+  margin-bottom: 22px;
+  align-items: center;
+  p {
+    margin: 10px 0 0;
+    color: v.$text-muted;
+    font-size: 14px;
+  }
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+.workspace,
+.sidebar {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: v.$text-heading;
+  > svg {
+    color: v.$accent;
+    flex-shrink: 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+  }
+  > span {
+    margin-left: auto;
+    color: v.$text-muted;
+    font-size: 11px;
+    text-align: right;
+  }
+}
+.linkForm {
+  display: flex;
+  gap: 8px;
+  input {
+    flex: 1;
+    min-width: 100px;
+  }
+  button {
+    white-space: nowrap;
+  }
+}
+.previewPanel {
+  overflow: hidden;
+}
+.mediaSurface {
+  width: 100%;
+  height: clamp(220px, 28vw, 380px);
+  max-height: 380px;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid v.$border-divider;
+  border-radius: 7px;
+  background: #0b0e14;
+  video {
+    width: 100%;
+    height: 100%;
+    max-height: 380px;
+    object-fit: contain;
+  }
+}
+.previewEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+  > svg {
+    color: v.$text-muted;
+    opacity: 0.6;
+  }
+  strong {
+    max-width: 500px;
+    font-size: 14px;
+  }
+  span {
+    font-size: 12px;
+    color: v.$text-muted;
+  }
+}
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+  strong {
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  span {
+    font-size: 12px;
+    color: v.$text-muted;
+  }
+}
+.rangeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid v.$border-divider;
+  label {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    color: v.$text-secondary;
+  }
+  input {
+    accent-color: v.$accent;
+  }
+  > span {
+    font-size: 12px;
+    color: v.$accent;
+  }
+}
+.rangeSliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  label {
+    font-size: 11px;
+    gap: 4px;
+  }
+  input[type='range'] {
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    accent-color: v.$accent;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  label:last-child input {
+    accent-color: v.$warning;
+  }
+}
+.rangeFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  label {
+    font-size: 11px;
+  }
+  input {
+    font-family: ui-monospace, monospace;
+  }
+}
+.validation {
+  color: v.$text-danger;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.formatGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.formatPicker {
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid v.$border-default;
+  border-radius: 7px;
+  legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  legend span {
+    color: v.$text-muted;
+    margin-left: 4px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  select {
+    font-size: 12px;
+  }
+  > span {
+    display: block;
+    margin-top: 9px;
+  }
+}
+.downloadBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid v.$border-divider;
+  gap: 14px;
+  > div {
+    display: grid;
+    gap: 5px;
+  }
+  strong {
+    font-size: 13px;
+  }
+  span {
+    font-size: 12px;
+    color: v.$text-muted;
+  }
+}
+.muted {
+  margin: 0;
+  color: v.$text-secondary;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.hint {
+  color: v.$text-muted;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.batchControls {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 12px;
+  align-items: end;
+  button {
+    padding-inline: 10px;
+  }
+}
+.pathField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  code {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: v.$text-secondary;
+  }
+  button {
+    flex-shrink: 0;
+  }
+}
+.engineSettings {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid v.$border-divider;
+  summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: v.$text-secondary;
+  }
+  summary span {
+    float: right;
+    font-size: 10px;
+  }
+  > button {
+    margin-top: 10px;
+    width: 100%;
+  }
+}
+.engineRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: v.$text-muted;
+  code {
+    color: v.$text-secondary;
+  }
+}
+.engineButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  button {
+    font-size: 11px;
+    padding-inline: 8px;
+  }
+}
+.ready {
+  color: v.$accent;
+}
+.needsSetup {
+  color: v.$warning;
+}
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 1480px;
+  margin: 0 auto 18px;
+  padding: 12px 16px;
+  border: 1px solid v.$accent-border-muted;
+  border-radius: 7px;
+  background: v.$accent-surface;
+  color: v.$accent;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  svg {
+    flex-shrink: 0;
+  }
+}
+.error {
+  color: v.$text-danger;
+  background: v.$surface-danger;
+  border-color: rgba(255, 180, 180, 0.2);
+}
+.failures {
+  margin-top: 12px;
+  color: v.$text-danger;
+  font-size: 12px;
+  summary {
+    cursor: pointer;
+  }
+  p {
+    display: grid;
+    gap: 5px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+}
+.job {
+  margin-top: 12px;
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    align-items: center;
+  }
+  span {
+    font-size: 11px;
+    color: v.$text-secondary;
+    overflow-wrap: anywhere;
+  }
+  progress {
+    display: block;
+    width: 100%;
+    height: 5px;
+    margin-top: 10px;
+    accent-color: v.$accent;
+  }
+}
+.history {
+  max-width: 1480px;
+  margin: 20px auto 0;
+}
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  .sectionTitle {
+    margin: 0;
+  }
+  input {
+    width: 240px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+}
+.historyList {
+  margin-top: 16px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.historyItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid v.$border-divider;
+}
+.fileIcon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: v.$accent-surface;
+  color: v.$accent;
+}
+.historyCopy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  strong {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  span {
+    font-size: 10px;
+    color: v.$text-muted;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.badge {
+  font-size: 10px;
+  white-space: nowrap;
+  padding: 5px 8px;
+  color: v.$text-secondary;
+  border: 1px solid v.$border-divider;
+  border-radius: 5px;
+}
+.historyDate {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+  font-size: 11px;
+  color: v.$text-muted;
+  white-space: nowrap;
+  small {
+    font-size: 10px;
+  }
+}
+.emptyHistory {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 32px;
+  color: v.$text-muted;
+  font-size: 12px;
+}
+.spinner {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+@container workspace (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 14px;
+  }
+  .linkForm {
+    flex-wrap: wrap;
+    input {
+      flex-basis: 100%;
+    }
+  }
+  .formatGrid {
+    grid-template-columns: 1fr;
+  }
+  .sectionTitle > span {
+    max-width: 170px;
+  }
+}
+@container workspace (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mediaSurface {
+    height: clamp(220px, 44vw, 380px);
+  }
+}
+@container workspace (max-width: 650px) {
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+  .rangeFields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .header,
+  .historyHeader {
+    flex-wrap: wrap;
+  }
+  .historyDate {
+    display: none;
+  }
+}

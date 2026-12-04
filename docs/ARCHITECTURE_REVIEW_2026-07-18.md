@@ -3,6 +3,22 @@
 **Date:** 2026-07-18  
 **Status:** Recommendations only; no implementation changes were made as part of this review.
 
+This is a historical audit. Current implementation is documented in [Architecture](ARCHITECTURE.md), with delivery evidence
+in [the v0.3.0 progress report](../progress/2026-12-04-local-models-and-release.md).
+
+## Implementation follow-through — 2026-12-04
+
+| Audit area                    | Current status                                                                                                                                                                                                  |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared jobs/process execution | Implemented for the main managed job flows, including face swapping, repository updates and sound effects; some older process helpers and persistent speech retain dedicated lifecycles.                        |
+| Configuration and credentials | Section patches, serialized atomic persistence, recovery backups and encrypted relay/thumbnail credentials are implemented. A general optimistic config-revision protocol remains future work.                  |
+| Authoritative feature state   | Job snapshots/events and session-scoped dictation are implemented. Visited renderer views preserve drafts; there is no universal sequenced state-store interface for every feature.                             |
+| Dictation and delivery        | Current behavior is durable stop-to-deliver with one final transcript, session rejection and recovery audio. The live-insertion design is superseded.                                                           |
+| Model integrity/versioning    | Whisper integrity checks and selected paths, immutable repository snapshots, upstream digest verification, pin/repair and rollback are implemented. Engine/code-dependent updates remain compatibility notices. |
+| Large-module decomposition    | The rough-cut decomposition proposed below is still outstanding.                                                                                                                                                |
+
+The original findings and proposals below are retained with their original context and line references.
+
 ## Executive summary
 
 Voicy has a sensible Electron foundation and feature-level folder structure. The main reliability risks come from three cross-cutting patterns:

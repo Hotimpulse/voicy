@@ -6,6 +6,7 @@ import { get } from 'node:https';
 import { join } from 'node:path';
 import type { DownloadProgress, ModelStatus } from '../../shared/types';
 import { getWhisperModel } from '../../shared/whisperModels';
+import { selectedModelVersion } from './modelRepositorySelection';
 
 export class ModelManager {
   private readonly modelsDir = join(app.getPath('userData'), 'models');
@@ -19,13 +20,15 @@ export class ModelManager {
   async getStatus(modelId: string): Promise<ModelStatus> {
     const model = getWhisperModel(modelId);
     const fileName = `ggml-${model.id}.bin`;
-    const path = join(this.modelsDir, fileName);
+    const selected = selectedModelVersion(`whisper-${model.id}`);
+    const path = join(selected?.path ?? this.modelsDir, fileName);
+    const expectedSha1 = selected?.files?.find((file) => file.name === fileName)?.sha1 ?? model.sha1;
     try {
       const file = await stat(path);
       const signature = `${file.size}:${file.mtimeMs}`;
       let valid = this.verified.get(path) === signature;
       if (!valid) {
-        valid = (await hashFile(path)) === model.sha1;
+        valid = (await hashFile(path)) === expectedSha1;
         if (valid) this.verified.set(path, signature);
       }
       return {
@@ -34,7 +37,7 @@ export class ModelManager {
         path,
         downloaded: valid,
         sizeBytes: file.size,
-        sha1: model.sha1,
+        sha1: expectedSha1,
         integrity: valid ? 'ready' : 'corrupt',
       };
     } catch {

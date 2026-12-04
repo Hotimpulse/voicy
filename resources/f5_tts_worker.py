@@ -4,6 +4,8 @@ import sys
 import tempfile
 import traceback
 import wave
+from pathlib import Path
+from model_versions import selected_model, model_path
 
 os.environ.setdefault("MPLCONFIGDIR", os.path.join(tempfile.gettempdir(), "voicy-matplotlib"))
 
@@ -46,7 +48,17 @@ def prepare_generated_text(value):
 try:
     from f5_tts.api import F5TTS
 
-    engine = F5TTS(model="F5TTS_v1_Base", device="cuda")
+    selected = selected_model("f5-tts")
+    options = {}
+    if selected:
+        folder = Path(selected["path"]) / "F5TTS_v1_Base"
+        options["ckpt_file"] = str(folder / "model_1250000.safetensors")
+        if (folder / "vocab.txt").is_file():
+            options["vocab_file"] = str(folder / "vocab.txt")
+    vocoder = model_path("f5-vocos", None)
+    if vocoder:
+        options["vocoder_local_path"] = vocoder
+    engine = F5TTS(model="F5TTS_v1_Base", device="cuda", **options)
     send({"type": "ready"})
     if "--check" in sys.argv:
         sys.exit(0)

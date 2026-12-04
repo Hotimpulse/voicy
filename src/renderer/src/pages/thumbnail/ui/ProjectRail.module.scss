@@ -3,9 +3,9 @@
 .rail {
   min-height: 0;
   padding: 12px;
-  border: 1px solid rgba(207, 216, 255, 0.1);
+  border: 1px solid $border-default;
   border-radius: 14px;
-  background: rgba(16, 26, 54, 0.88);
+  background: $surface-panel;
 }
 .newProject {
   width: 100%;
@@ -17,15 +17,15 @@
   border: 0;
   border-radius: $button-radius;
   padding: 0 $button-padding-inline;
-  color: #fff;
-  background: linear-gradient(105deg, #ff6955, #a65afa);
+  color: $button-primary-foreground;
+  background: $button-primary-background;
   font-size: $button-font-size;
   font-weight: $button-font-weight;
   cursor: pointer;
 }
 .caption {
   margin: 18px 4px 10px;
-  color: #96a1bd;
+  color: $text-muted;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -45,15 +45,15 @@
   padding: 7px;
   border: 1px solid transparent;
   border-radius: 9px;
-  color: #eaf0ff;
+  color: $text-primary;
   text-align: left;
-  background: #151d36;
+  background: $surface-inset;
   cursor: pointer;
 }
 .project:hover,
 .active {
-  border-color: #c859f9;
-  background: #1b2444;
+  border-color: $accent-border-muted;
+  background: $accent-surface;
 }
 .preview {
   min-height: 76px;
@@ -90,7 +90,7 @@
   font-weight: 750;
 }
 .meta {
-  color: #8e9ab7;
+  color: $text-muted;
   font-size: 11px;
 }
 .delete {
@@ -103,6 +103,39 @@
   min-width: $button-height-compact;
   height: $button-height-compact;
   border-radius: $button-radius;
-  color: #ffaaa3;
-  background: rgba(0, 0, 0, 0.2);
+  color: $text-danger;
+  background: $surface-danger;
+}
+
+.project {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  height: 40px;
+  gap: 8px;
+  padding: 0 48px 0 10px;
+}
+.preview,
+.meta {
+  display: none;
+}
+.projectName {
+  min-width: 0;
+  flex: 1;
+  max-width: none;
+  font-weight: 550;
+}
+.delete {
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+}
+@container workspace (max-width: 700px) {
+  .projectList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 140px;
+  }
 }

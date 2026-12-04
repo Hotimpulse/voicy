@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { ThumbnailProject } from '../../../../../shared/types';
 import styles from './ProjectRail.module.scss';
@@ -16,13 +17,14 @@ export function ProjectRail({ projects, activeId, onCreate, onSelect, onDelete }
       <button className={styles.newProject} type="button" onClick={onCreate}>
         <Plus size={20} /> New project
       </button>
-      <div className={styles.caption}>Your generations</div>
+      <div className={styles.caption}>Projects</div>
       <div className={styles.projectList}>
         {projects.map((project, index) => (
           <button
             key={project.id}
             className={`${styles.project} ${activeId === project.id ? styles.active : ''}`}
             type="button"
+            title={`${project.name} · ${project.width} × ${project.height}`}
             onClick={() => onSelect(project.id)}
           >
             <span className={styles.preview} data-swatch={index % 4}>

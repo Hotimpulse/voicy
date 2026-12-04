@@ -16,11 +16,22 @@ import { MusicLoopGenerator } from '../audio/musicLoopGenerator';
 import { VideoSubtitleGenerator } from '../video/videoSubtitleGenerator';
 import { VideoRoughCutGenerator } from '../video/videoRoughCutGenerator';
 import { ChatTtsController } from '../chatTts/chatTtsController';
+import { VoiceVariantStore } from '../chatTts/voiceVariantStore';
+import { VoiceReferenceTranscriber } from '../chatTts/voiceReferenceTranscriber';
 import { JobManager } from '../jobs/jobManager';
 import { ThumbnailSessionStore } from '../thumbnails/thumbnailSessionStore';
 import { UpdateService } from '../update/updateService';
 import { ChatTtsCredentialStore } from '../chatTts/chatTtsCredentialStore';
 import { DisplayMediaCapturePolicy } from '../media/displayMediaCapture';
+import { MediaDownloader } from '../downloader/mediaDownloader';
+import { registerDownloaderIpc } from '../downloader/registerDownloaderIpc';
+import { SoundEffectsService } from '../soundEffects/soundEffectsService';
+import { registerSoundEffectsIpc } from '../soundEffects/registerSoundEffectsIpc';
+import { getVoicyIconPath } from '../windows/appIcon';
+import { FaceSwapService } from '../faceSwap/faceSwapService';
+import { registerFaceSwapIpc } from '../faceSwap/registerFaceSwapIpc';
+import { ModelRepositoryService } from '../models/modelRepositoryService';
+import { registerModelRepositoryIpc } from '../models/registerModelRepositoryIpc';
 import type { JobSnapshot } from '../../shared/types';
 
 let tray: Tray | undefined;
@@ -50,9 +61,30 @@ export async function bootstrap(): Promise<void> {
   const musicLoop = new MusicLoopGenerator();
   const dictation = new DictationController(configStore, windows, models, runtime, recordings);
   const chatTts = new ChatTtsController(configStore, windows, chatTtsCredentials);
+  const voiceVariants = new VoiceVariantStore();
+  const voiceReferenceTranscriber = new VoiceReferenceTranscriber(models, runtime);
   const jobs = new JobManager();
+  const downloader = new MediaDownloader(
+    join(app.getPath('userData'), 'downloader'),
+    join(app.getPath('downloads'), 'Voicy')
+  );
+  await downloader.initialize();
+  registerDownloaderIpc(downloader, configStore, jobs);
+  const soundEffects = new SoundEffectsService();
+  const faceSwap = new FaceSwapService();
+  registerSoundEffectsIpc(soundEffects, configStore, jobs);
+  registerFaceSwapIpc(faceSwap, configStore, jobs);
   const thumbnails = new ThumbnailSessionStore();
   await thumbnails.initialize();
+  registerModelRepositoryIpc(
+    new ModelRepositoryService({
+      config: () => configStore.get(),
+      soundRoot: async () => (await soundEffects.getSettings()).root,
+      faceRoot: async () => (await faceSwap.getSettings()).root,
+      token: () => thumbnails.getHuggingFaceToken(),
+    }),
+    jobs
+  );
   const updates = new UpdateService(
     (status) => windows.sendUpdateStatus(status),
     () => windows.prepareForUpdate()
@@ -71,6 +103,8 @@ export async function bootstrap(): Promise<void> {
     videoRoughCut,
     musicLoop,
     chatTts,
+    voiceVariants,
+    voiceReferenceTranscriber,
     jobs,
     thumbnails,
     updates,
@@ -79,7 +113,6 @@ export async function bootstrap(): Promise<void> {
 
   await windows.createOverlayWindow();
   await windows.createSettingsWindow(false);
-  dictation.prepare();
   createTray(windows, dictation);
   registerHotkeys(configStore, dictation);
   void updates.check();
@@ -89,11 +122,19 @@ export async function bootstrap(): Promise<void> {
   configStore.onDidChange((nextConfig) => {
     registerHotkeys(configStore, dictation);
     chatTts.reconfigure();
-    dictation.reconfigure(nextConfig);
   });
 
   app.on('activate', () => windows.createSettingsWindow(true));
   app.on('will-quit', () => {
+    for (const job of jobs.list())
+      if (
+        job.feature === 'downloader' ||
+        job.feature === 'sound-effects' ||
+        job.feature === 'face-swap' ||
+        job.feature === 'model-repositories'
+      )
+        jobs.cancel(job.id);
+    void downloader.dispose();
     clearInterval(updateCheckTimer);
     globalShortcut.unregisterAll();
     holdMonitor?.stop();
@@ -153,7 +194,7 @@ function tryRegisterHotkey(accelerator: string, callback: () => void): boolean {
 }
 
 function createTray(windows: WindowManager, dictation: DictationController): void {
-  const fileIcon = nativeImage.createFromPath(join(app.getAppPath(), 'build', 'icon.ico'));
+  const fileIcon = nativeImage.createFromPath(getVoicyIconPath());
   const fallbackIcon = nativeImage.createFromDataURL(VOICY_TRAY_ICON);
   const icon = (fileIcon.isEmpty() ? fallbackIcon : fileIcon).resize({ width: 16, height: 16 });
   icon.setTemplateImage(false);
@@ -169,11 +210,24 @@ function createTray(windows: WindowManager, dictation: DictationController): voi
           void windows.toggleOverlayWindow();
         },
       },
-      { label: 'Video subtitles', click: () => windows.createVideoSubtitlesWindow() },
-      { label: 'Rough cut', click: () => windows.createRoughCutWindow() },
-      { label: 'Music loop', click: () => windows.createMusicLoopWindow() },
-      { label: 'Chat read-aloud', click: () => windows.createChatTtsWindow() },
+      {
+        label: 'Video',
+        submenu: [
+          { label: 'Face swap', click: () => windows.createSettingsWindow(true, 'video/face-swap') },
+          { label: 'Rough cut', click: () => windows.createRoughCutWindow() },
+          { label: 'Subtitles', click: () => windows.createVideoSubtitlesWindow() },
+        ],
+      },
+      {
+        label: 'Audio',
+        submenu: [
+          { label: 'Music loop', click: () => windows.createMusicLoopWindow() },
+          { label: 'Sound effects', click: () => windows.createSettingsWindow(true, 'audio/sound-effects') },
+          { label: 'Chat TTS', click: () => windows.createChatTtsWindow() },
+        ],
+      },
       { label: 'Thumbnail', click: () => windows.createThumbnailWindow() },
+      { label: 'Downloader', click: () => windows.createDownloaderWindow() },
       { label: 'Docs', click: () => windows.createDocsWindow() },
       { label: 'Toggle dictation', click: () => dictation.toggleRecording() },
       { type: 'separator' },

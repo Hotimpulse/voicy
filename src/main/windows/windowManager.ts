@@ -2,6 +2,7 @@ import { app, BrowserWindow, screen, shell } from 'electron';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { ConfigStore } from '../config/configStore';
+import { getVoicyIconPath } from './appIcon';
 import type {
   ChatTtsStatus,
   DictationState,
@@ -28,8 +29,8 @@ export class WindowManager {
 
     const config = this.configStore.get();
     const display = screen.getPrimaryDisplay().workArea;
-    const width = 196;
-    const height = 76;
+    const width = 64;
+    const height = 64;
     const x = config.overlay.x ?? display.x + display.width - width - 28;
     const y = config.overlay.y ?? display.y + 28;
 
@@ -149,8 +150,11 @@ export class WindowManager {
     return this.createSettingsWindow(true, 'thumbnail');
   }
 
+  async createDownloaderWindow(): Promise<BrowserWindow> {
+    return this.createSettingsWindow(true, 'downloader');
+  }
+
   sendState(state: DictationState): void {
-    this.resizeOverlayForState(state);
     this.overlayWindow?.webContents.send('dictation:state', state);
     this.settingsWindow?.webContents.send('dictation:state', state);
   }
@@ -200,25 +204,6 @@ export class WindowManager {
     if (!this.overlayWindow || this.overlayWindow.isDestroyed()) return;
     const [x, y] = this.overlayWindow.getPosition();
     this.overlayWindow.setPosition(Math.round(x + deltaX), Math.round(y + deltaY), false);
-  }
-
-  private resizeOverlayForState(state: DictationState): void {
-    if (!this.overlayWindow || this.overlayWindow.isDestroyed()) return;
-    const expanded = state.status === 'recording' || state.status === 'processing';
-    const targetWidth = expanded ? 360 : 196;
-    const targetHeight = expanded ? 88 : 76;
-    const [width, height] = this.overlayWindow.getSize();
-    if (width === targetWidth && height === targetHeight) return;
-    const [x, y] = this.overlayWindow.getPosition();
-    this.overlayWindow.setBounds(
-      {
-        x: x + width - targetWidth,
-        y,
-        width: targetWidth,
-        height: targetHeight,
-      },
-      false
-    );
   }
 
   private async load(window: BrowserWindow, hash: string): Promise<void> {
@@ -282,13 +267,18 @@ export class WindowManager {
 }
 
 function getVoicyWindowIcon(): string | undefined {
-  return process.platform === 'win32' ? join(app.getAppPath(), 'build', 'icon.ico') : undefined;
+  return process.platform === 'win32' ? getVoicyIconPath() : undefined;
 }
 
 function isApprovedExternalUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && (url.hostname === 'huggingface.co' || url.hostname === 'www.huggingface.co');
+    return (
+      url.protocol === 'https:' &&
+      (url.hostname === 'huggingface.co' ||
+        url.hostname === 'www.huggingface.co' ||
+        (url.hostname === 'github.com' && /^\/facefusion\/facefusion(?:\/|$)/.test(url.pathname)))
+    );
   } catch {
     return false;
   }

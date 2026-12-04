@@ -1,0 +1,27 @@
+# Voicy sound effects - AudioGen environment (torch 2.1.0 + CUDA 12.1). audiocraft 1.3.0 pins torch 2.1.0,
+# so it gets its own environment. audiocraft itself is installed with --no-deps afterwards (noDepsPackages in
+# sound-effects-models.json); these are its runtime dependencies without the music/demo extras
+# (gradio, demucs, torchtext, torchvision).
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.1.0+cu121
+torchaudio==2.1.0+cu121
+xformers==0.0.22.post7
+numpy<2
+av>=12.0,<14  # audiocraft pins av 11.0.0, which has no Windows wheel for Python 3.11; only the import is needed for AudioGen
+einops
+flashy>=0.0.1
+hydra-core>=1.1
+hydra_colorlog
+julius
+num2words
+sentencepiece
+spacy>=3.6.1,<3.8
+click  # spacy imports click; some resolver paths leave it out
+huggingface_hub>=0.20,<1.0
+tqdm
+transformers>=4.31.0,<4.47
+librosa
+torchmetrics
+encodec
+protobuf
+soundfile>=0.12

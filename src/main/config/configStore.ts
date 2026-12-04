@@ -138,6 +138,8 @@ function validateConfig(config: AppConfig): void {
     throw new Error('Invalid activation mode');
   if (config.output.mode !== 'transcribe' && config.output.mode !== 'translateEnglish')
     throw new Error('Invalid output mode');
+  if (config.chatTts.engine !== 'f5' && config.chatTts.engine !== 'qwen-custom')
+    throw new Error('Invalid Chat TTS engine');
   for (const [name, value] of [
     ['threads', config.local.threads],
     ['live partial interval', config.local.partialIntervalMs],
@@ -150,6 +152,11 @@ function validateConfig(config: AppConfig): void {
   if (config.local.partialIntervalMs < 200 || config.local.partialIntervalMs > 2_000) {
     throw new Error('Live partial interval must be between 200 and 2000 ms');
   }
+  for (const value of [config.downloader.preferredVideoHeight, config.downloader.preferredAudioBitrate]) {
+    if (!Number.isInteger(value) || value < 0 || value > 10000) throw new Error('Invalid downloader quality');
+  }
+  if (typeof config.downloader.outputDirectory !== 'string' || typeof config.downloader.ytDlpPath !== 'string')
+    throw new Error('Invalid downloader path');
 }
 
 function mergeConfig(base: AppConfig, partial: Partial<AppConfig>): AppConfig {
@@ -168,6 +175,7 @@ function mergeConfig(base: AppConfig, partial: Partial<AppConfig>): AppConfig {
     videoSubtitles: { ...base.videoSubtitles, ...partial.videoSubtitles },
     roughCut: { ...base.roughCut, ...partial.roughCut },
     musicLoop: { ...base.musicLoop, ...partial.musicLoop },
+    downloader: { ...base.downloader, ...partial.downloader },
     chatTts: { ...base.chatTts, ...safeChatTts },
     audio: { ...base.audio, ...partial.audio },
     overlay: { ...base.overlay, ...partial.overlay },

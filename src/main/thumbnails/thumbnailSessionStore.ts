@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import initSqlJs, { type Database } from 'sql.js';
 import type { ThumbnailCredentialsStatus, ThumbnailProject } from '../../shared/types';
 
-const require = createRequire(import.meta.url);
+const requireFromModule = createRequire(import.meta.url);
 
 export class ThumbnailSessionStore {
   private database?: Database;
@@ -15,7 +15,7 @@ export class ThumbnailSessionStore {
 
   async initialize(): Promise<void> {
     const SQL = await initSqlJs({
-      locateFile: (file) => require.resolve(`sql.js/dist/${file}`),
+      locateFile: (file) => requireFromModule.resolve(`sql.js/dist/${file}`),
     });
     let data: Uint8Array | undefined;
     try {

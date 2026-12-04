@@ -1,7 +1,10 @@
 # Two-tier streaming dictation
 
 **Date:** 2026-08-25  
-**Status:** Implemented
+**Status:** Superseded by [stop-to-deliver dictation](STOP_TO_DELIVER_DICTATION.md) on 2026-11-13.
+
+This document records the former streaming design. Active dictation no longer starts a live server, shows partial
+words, or inserts partial text. The complete transcript is delivered once after Stop.
 
 ## Outcome
 

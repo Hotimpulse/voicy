@@ -1,0 +1,54 @@
+# v0.3.0 implementation and release progress
+
+Date: 2026-12-04 (Europe/Moscow). This report records the local creator/model work and the accumulated changes released
+since the public v0.2.0. The source of truth for current structure is [Architecture](../docs/ARCHITECTURE.md).
+
+## Completed functionality
+
+- [x] Group Video (Face swap, Rough cut, Subtitles) and Audio (Music loop, Sound effects, Chat TTS), preserve visited
+      drafts/jobs and legacy links, and pause hidden media players.
+- [x] Integrate pinned FaceFusion with isolated CUDA setup, HyperSwap/InSwapper choices, reference selection, preview,
+      full video/audio export, cancellation and per-render cleanup. Model storage uses `G:\COMFY_MODELS`.
+- [x] Add Models source inventory/checks, exact revisions, upstream checksums, atomic activation, pin/repair and rollback.
+      Existing caches are detected; new snapshots use `G:\COMFY_MODELS\voicy-models`.
+- [x] Connect selections to Qwen, F5/Vocos, Whisper, audio generation and face-swap loading. In-flight speech finishes
+      before the next idle worker adopts a changed snapshot.
+- [x] Track FaceFusion/RMBG changes as compatibility notices; preserve external ComfyUI/LM Studio management and separate
+      audio dependency/runtime workflows.
+- [x] Include Qwen CustomVoice, saved voice references/WAV export, local sound effects/batches, downloader/history,
+      ComfyUI generation/provenance, navigation/docs and Windows branding accumulated in the working tree.
+- [x] Include durable stop-to-deliver dictation and recovery audio. The old streaming design remains historical.
+
+## Validation completed
+
+- [x] 148 Vitest tests passed; one optional external-media integration test skipped by default.
+- [x] 16 standard-library Python tests passed, including repository activation/rollback and sound-effects readiness.
+- [x] TypeScript/Electron build passed and worker scripts compiled.
+- [x] Models renderer checks passed at 1500/1100/840 window widths, covering checks, fixed revisions, updates, rollback,
+      cancellation, errors, search and filtering.
+- [x] Media workspace checks passed at 1600/1100/840 window widths, covering legacy routes, draft/job preservation,
+      responsive model cards, preview results, cancellation and CUDA errors.
+- [x] RTX 3090: HyperSwap and InSwapper previews, a nonzero-start audio preview and a full audio-bearing video export.
+- [x] A real Vocos snapshot downloaded/verified/loaded through an isolated selection. Qwen generated speech using selected
+      local files with networking disabled. Temporary verification snapshots were removed after use.
+- [x] Source checks found the installed Qwen CustomVoice repository current at `0c0e3051f131929182e2c023b9537f8b1c68adfe`.
+      This is a dated observation, not a promise about future source updates or other Qwen families.
+
+## Release preparation
+
+- [x] Select v0.3.0 and synchronize package/lockfile versions. The historical v0.2.1 tag still declared package 0.2.0;
+      version checks now reject that mismatch.
+- [x] Update README, feature guides, current architecture, historical-audit follow-through, changelog and versioned notes.
+- [x] Ignore temporary media, Electron test profiles, debug outputs and local environments for public source publication.
+- [x] Gate releases on formatting, application/Python tests, build, and installer/updater version/size/SHA-512 verification.
+- [x] Stage release assets in a draft before publishing stable/latest; refuse to overwrite live assets on a workflow rerun.
+- [ ] Publish through the matching `v0.3.0` tag and `.github/workflows/release.yml`; the published release and workflow run
+      are the authoritative delivery records, rather than a checked-in copy of a local installer.
+
+## Follow-up constraints
+
+- GPU/model inference remains a local hardware check; hosted CI runs deterministic module tests without model weights.
+- Models tracks supported repositories/variants, rather than discovering new families automatically. Auxiliary audio
+  encoders, package upgrades and externally managed ComfyUI/LM Studio models retain separate update workflows.
+- Older process helpers and the rough-cut monolith still have refactoring opportunities from the historical review.
+- Windows packages remain unsigned. Local weights, credentials, recordings and generated media are excluded from Git.

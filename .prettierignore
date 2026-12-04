@@ -1,0 +1,10 @@
+node_modules/
+out/
+release/
+release-*/
+tmp/
+debug/
+.venv*/
+**/__pycache__/
+.agents/
+.git/

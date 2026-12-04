@@ -1,6 +1,6 @@
 import type { ThumbnailLayer } from '../../shared/types';
 
-const FACE_PROMPTS = [
+export const FACE_PROMPTS = [
   'genuinely shocked, eyes wide, open-mouth reaction',
   'confident grin with one hand pointing',
   'curious and skeptical, raised eyebrow',
@@ -71,6 +71,7 @@ export async function generateFaceVariations(
       layers.push({
         id: crypto.randomUUID(),
         kind: 'face',
+        generation: { model: 'gpt-image-2', prompt: emotion, createdAt: new Date().toISOString() },
         name: `Face: ${emotion.split(',')[0]}`,
         visible: true,
         x: 57,

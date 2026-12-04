@@ -1,0 +1,126 @@
+{
+  "models": [
+    {
+      "id": "qwen-tts",
+      "title": "Qwen3-TTS CustomVoice · 1.7B",
+      "domain": "Speech",
+      "repository": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "cache": "qwen",
+      "files": ["*.json", "*.safetensors", "*.txt", "*.model", "*.tiktoken"],
+      "required": ["config.json", "model.safetensors", "speech_tokenizer/model.safetensors"],
+      "note": "Tracks this CustomVoice repository. New model families published in a different repository are separate models."
+    },
+    {
+      "id": "f5-tts",
+      "title": "F5-TTS v1 Base",
+      "domain": "Speech",
+      "repository": "SWivid/F5-TTS",
+      "cache": "default",
+      "files": ["F5TTS_v1_Base/model_1250000.safetensors", "F5TTS_v1_Base/vocab.txt"],
+      "required": ["F5TTS_v1_Base/model_1250000.safetensors"]
+    },
+    {
+      "id": "f5-vocos",
+      "title": "F5-TTS · Vocos vocoder",
+      "domain": "Speech",
+      "repository": "charactr/vocos-mel-24khz",
+      "cache": "default",
+      "files": ["config.yaml", "pytorch_model.bin"],
+      "required": ["config.yaml", "pytorch_model.bin"]
+    },
+    {
+      "id": "audiogen",
+      "title": "AudioGen medium",
+      "domain": "Audio",
+      "repository": "facebook/audiogen-medium",
+      "cache": "sfx",
+      "files": ["state_dict.bin", "compression_state_dict.bin"],
+      "required": ["state_dict.bin", "compression_state_dict.bin"],
+      "note": "Updates model weights. Existing text encoders and the AudioCraft runtime stay separately managed."
+    },
+    {
+      "id": "stable-audio-open",
+      "title": "Stable Audio Open 1.0",
+      "domain": "Audio",
+      "repository": "stabilityai/stable-audio-open-1.0",
+      "cache": "sfx",
+      "gated": true,
+      "files": ["*.json", "*.safetensors", "*.model"],
+      "required": [
+        "model_index.json",
+        "transformer/diffusion_pytorch_model.safetensors",
+        "vae/diffusion_pytorch_model.safetensors"
+      ],
+      "note": "Requires your existing Hugging Face access. Licence terms on the source repository still apply."
+    },
+    {
+      "id": "mmaudio",
+      "title": "MMAudio large 44k v2",
+      "domain": "Audio",
+      "repository": "hkchengrex/MMAudio",
+      "cache": "mmaudio",
+      "files": ["weights/mmaudio_large_44k_v2.pth"],
+      "required": ["weights/mmaudio_large_44k_v2.pth"],
+      "note": "Updates the main weights. Auxiliary models and the MMAudio runtime remain separately managed. New weights use the original checkpoint until a matching BF16 copy exists."
+    },
+    {
+      "id": "hyperswap_1a_256",
+      "title": "HyperSwap A",
+      "domain": "Video",
+      "repository": "facefusion/models-3.3.0",
+      "cache": "facefusion",
+      "files": ["hyperswap_1a_256.onnx", "hyperswap_1a_256.hash"],
+      "required": ["hyperswap_1a_256.onnx", "hyperswap_1a_256.hash"]
+    },
+    {
+      "id": "hyperswap_1b_256",
+      "title": "HyperSwap B",
+      "domain": "Video",
+      "repository": "facefusion/models-3.3.0",
+      "cache": "facefusion",
+      "files": ["hyperswap_1b_256.onnx", "hyperswap_1b_256.hash"],
+      "required": ["hyperswap_1b_256.onnx", "hyperswap_1b_256.hash"]
+    },
+    {
+      "id": "hyperswap_1c_256",
+      "title": "HyperSwap C",
+      "domain": "Video",
+      "repository": "facefusion/models-3.3.0",
+      "cache": "facefusion",
+      "files": ["hyperswap_1c_256.onnx", "hyperswap_1c_256.hash"],
+      "required": ["hyperswap_1c_256.onnx", "hyperswap_1c_256.hash"]
+    },
+    {
+      "id": "inswapper_128_fp16",
+      "title": "InSwapper FP16",
+      "domain": "Video",
+      "repository": "facefusion/models-3.0.0",
+      "cache": "facefusion",
+      "files": ["inswapper_128_fp16.onnx", "inswapper_128_fp16.hash"],
+      "required": ["inswapper_128_fp16.onnx", "inswapper_128_fp16.hash"]
+    },
+    {
+      "id": "rmbg",
+      "title": "RMBG 2.0",
+      "domain": "Images",
+      "repository": "briaai/RMBG-2.0",
+      "cache": "default",
+      "gated": true,
+      "files": ["*.safetensors", "config.json"],
+      "required": ["model.safetensors"],
+      "policy": "monitor",
+      "pinnedRevision": "94cba2d85601297da7332f9882f313bd339d1a1d",
+      "note": "Pinned because this model executes repository Python code. Upstream changes are tracked; activation requires a compatible Voicy integration update."
+    },
+    {
+      "id": "facefusion-engine",
+      "title": "FaceFusion engine",
+      "domain": "Video",
+      "repository": "facefusion/facefusion",
+      "provider": "github",
+      "version": "3.9.2",
+      "policy": "monitor",
+      "note": "Engine releases can change the command interface. Model weights can be updated above; engine upgrades require a compatible Voicy release."
+    }
+  ]
+}

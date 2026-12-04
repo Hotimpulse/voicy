@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import {
   Check,
   Clipboard,
@@ -23,13 +24,11 @@ import type {
   RuntimeStatus,
   WhisperModel,
 } from '../../../../shared/types';
-import { AppTopBar } from '../../widgets/app/AppTopBar';
 
 export function SettingsPage(): JSX.Element {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [models, setModels] = useState<WhisperModel[]>([]);
   const [modelStatus, setModelStatus] = useState<ModelStatus | null>(null);
-  const [liveModelStatus, setLiveModelStatus] = useState<ModelStatus | null>(null);
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatus | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [modelFolder, setModelFolder] = useState('');
@@ -42,10 +41,6 @@ export function SettingsPage(): JSX.Element {
   const recordingsViewport = useRef<HTMLDivElement>(null);
 
   const selectedModel = useMemo(() => models.find((model) => model.id === config?.local.modelId), [models, config]);
-  const selectedLiveModel = useMemo(
-    () => models.find((model) => model.id === config?.local.liveModelId),
-    [models, config]
-  );
   const recordingsVirtualizer = useVirtualizer({
     count: recordings.length,
     getScrollElement: () => recordingsViewport.current,
@@ -65,10 +60,6 @@ export function SettingsPage(): JSX.Element {
     setModelStatus(await window.voicy.getModelStatus(modelId));
   }, []);
 
-  const refreshLiveModelStatus = useCallback(async (modelId: string) => {
-    setLiveModelStatus(await window.voicy.getModelStatus(modelId));
-  }, []);
-
   const refreshRecordings = useCallback(async () => {
     setRecordings(await window.voicy.listRecordings());
   }, []);
@@ -81,7 +72,6 @@ export function SettingsPage(): JSX.Element {
         setModels(nextModels);
         setRecordings(nextRecordings);
         void refreshModelStatus(nextConfig.local.modelId);
-        void refreshLiveModelStatus(nextConfig.local.liveModelId);
       }
     );
     void window.voicy.getModelFolder().then(setModelFolder);
@@ -93,7 +83,7 @@ export function SettingsPage(): JSX.Element {
       offState();
       offProgress();
     };
-  }, [refreshDevices, refreshLiveModelStatus, refreshModelStatus]);
+  }, [refreshDevices, refreshModelStatus]);
 
   useEffect(() => {
     if (!state.lastText) return;
@@ -153,13 +143,6 @@ export function SettingsPage(): JSX.Element {
     setModelStatus(status);
   };
 
-  const downloadLiveModel = async (): Promise<void> => {
-    setProgress(null);
-    const status = await window.voicy.downloadModel(config.local.liveModelId);
-    setLiveModelStatus(status);
-    if (config.local.liveModelId === config.local.modelId) setModelStatus(status);
-  };
-
   const pickExecutable = async (): Promise<void> => {
     const path = await window.voicy.pickWhisperExecutable();
     if (path) await updateConfig({ ...config, local: { ...config.local, whisperExecutablePath: path } });
@@ -185,12 +168,9 @@ export function SettingsPage(): JSX.Element {
 
   return (
     <main className="settings-shell">
-      <AppTopBar activeView="settings" state={state} />
-
       <header className="settings-header">
         <div>
-          <div className="eyebrow">Settings</div>
-          <h1>Voice dictation controls.</h1>
+          <h1>Dictation</h1>
         </div>
       </header>
 
@@ -382,84 +362,12 @@ export function SettingsPage(): JSX.Element {
             <HardDrive size={18} />
             <h2>Local Model</h2>
           </div>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={config.local.streamingEnabled}
-              onChange={(event) =>
-                void updateConfig({ ...config, local: { ...config.local, streamingEnabled: event.target.checked } })
-              }
-            />
-            <span>Show live partial words while I speak</span>
-            <Mic size={17} />
-          </label>
-          <label>
-            Live partial model
-            <select
-              value={config.local.liveModelId}
-              disabled={!config.local.streamingEnabled}
-              onChange={(event) => {
-                const liveModelId = event.target.value;
-                void updateConfig({ ...config, local: { ...config.local, liveModelId } });
-                void refreshLiveModelStatus(liveModelId);
-              }}
-            >
-              {models.map((model) => (
-                <option key={model.id} value={model.id}>
-                  {model.label} · {model.disk}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="model-meta">
-            <span>{selectedLiveModel?.multilingual ? 'Multilingual' : 'English only'}</span>
-            <span>{liveModelStatus?.downloaded ? 'Live model ready' : 'Live model not downloaded'}</span>
-          </div>
-          <div className="button-row">
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => void downloadLiveModel()}
-              disabled={!config.local.streamingEnabled || progress?.state === 'downloading'}
-            >
-              {liveModelStatus?.downloaded ? <Check size={17} /> : <Download size={17} />}
-              <span>{liveModelStatus?.downloaded ? 'Live model downloaded' : 'Download live model'}</span>
-            </button>
-          </div>
-          <label>
-            Live update interval
-            <select
-              value={config.local.partialIntervalMs}
-              disabled={!config.local.streamingEnabled}
-              onChange={(event) =>
-                void updateConfig({
-                  ...config,
-                  local: { ...config.local, partialIntervalMs: Number(event.target.value) },
-                })
-              }
-            >
-              <option value={300}>Fast · 300 ms</option>
-              <option value={450}>Balanced · 450 ms</option>
-              <option value={700}>Efficient · 700 ms</option>
-            </select>
-          </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={config.local.accurateFinalPass}
-              onChange={(event) =>
-                void updateConfig({ ...config, local: { ...config.local, accurateFinalPass: event.target.checked } })
-              }
-            />
-            <span>Refine the finished recording with the final model</span>
-            <Check size={17} />
-          </label>
           <div className="hint">
-            The live model stays loaded for fast partial text. At stop, the final model replaces it with the more
-            accurate transcript. If the live model is missing, Voicy temporarily uses the downloaded final model.
+            Recording continues until you stop. The complete transcript is copied once, then pasted once if an editable
+            field is focused. Audio stays on disk if transcription fails or is cancelled.
           </div>
           <label>
-            Final accuracy model
+            Transcription model
             <select
               value={config.local.modelId}
               onChange={(event) => {

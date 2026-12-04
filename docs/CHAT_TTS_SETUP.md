@@ -1,7 +1,15 @@
 # Chat TTS integration
 
-Chat TTS is an optional bridge between a chat source and Voicy's local F5-TTS worker. Voicy is the WebSocket client and
+Chat TTS is an optional bridge between a chat source and Voicy's local speech worker. Voicy is the WebSocket client and
 speech renderer; it does not include a Twitch bot, a relay server, or any bot credentials.
+
+The **TTS model** choice also supports Qwen3-TTS 1.7B CustomVoice. The relay contract is the same for both engines.
+
+Open **Audio → Chat TTS** for the speech controls and **Models** for installed/upstream revisions, source checks,
+pinning, verified updates, repair and rollback. Qwen CustomVoice, F5-TTS v1 Base and the F5 Vocos vocoder have separate
+selections. New managed snapshots use `G:\COMFY_MODELS\voicy-models`; existing caches remain discoverable. In-flight speech
+finishes before an idle worker switches to a changed selection. Python package upgrades remain separate from model-weight
+updates. See [Model repositories](MODEL_REPOSITORIES.md).
 
 You can use your own bot, a small standalone relay, or another chat source. The only contract is the WebSocket message
 format below.
@@ -155,8 +163,8 @@ Install F5-TTS and its CUDA/PyTorch dependencies using the upstream instructions
 In development, the default path is `.venv-f5\Scripts\python.exe`. In an installed build, choose the full absolute
 path to `python.exe` in **Chat TTS**.
 
-Choose a clean 5–12 second reference recording and enter its exact spoken words. The reference audio is used locally to
-condition the voice; it is not uploaded by Voicy.
+Choose a clean 5–12 second reference recording. Voicy uses the configured local whisper.cpp runtime and Whisper model to
+transcribe it, then lets you correct the words before saving. The reference audio stays on your PC.
 
 ## 3. Configure Voicy
 
@@ -165,10 +173,16 @@ Open **Chat TTS** and enter:
 - **VPS relay URL** — your `wss://` endpoint; use `ws://localhost:port` only for local development;
 - **Shared relay token** — the dedicated token from your relay, not a Twitch OAuth token;
 - **Python executable** — the F5-TTS environment's `python.exe`;
-- **Reference audio** and **Exact reference transcript**;
+- **Reference audio** — choosing a file starts local transcription; review and correct the **Exact reference transcript**;
 - optional voice speed, username prefix, and maximum message length.
 
-Click **Save and connect**. Then use **Test F5-TTS voice** before enabling **Twitch chat read-aloud**. **Export WAV**
+Enter a **Voice name** and click **Save voice to list**. Voicy copies the recording into its local data folder and makes
+that voice active. Select any previously saved voice from **Saved voices** to load its recording, transcript, and speed.
+Editing a loaded voice and clicking **Update saved voice** updates it. If transcription cannot run, you can still enter
+the transcript manually and save the voice. Voice transcription requires the whisper.cpp runtime, a downloaded model,
+and ffmpeg (configured under Video subtitles).
+
+Click **Save and connect** for the remaining chat settings. Then use **Test F5-TTS voice** before enabling **Twitch chat read-aloud**. **Export WAV**
 lets you verify the voice and save a sample without waiting for a live message. The first synthesis may download model
 files and can take several minutes; later messages reuse the loaded worker.
 
@@ -182,6 +196,33 @@ files and can take several minutes; later messages reuse the loaded worker.
   does not inherit your relay, Twitch, OpenAI, or other bot secrets.
 - Twitch OAuth tokens, client secrets, bot source, moderation rules, and provider credentials stay with your relay.
 - Do not commit `.env` files, relay tokens, Twitch credentials, voice recordings, or generated audio.
+
+## Qwen3-TTS 1.7B CustomVoice
+
+Select **Qwen3-TTS 1.7B CustomVoice** in Chat TTS to use one of its nine built-in speakers, a language, and an optional
+style instruction. This model does **not** clone an uploaded recording. F5-TTS remains available for the saved reference
+voices. Qwen's separate **1.7B Base** checkpoint is the one that accepts reference audio and a transcript for cloning.
+[Qwen model card](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice#released-models-description-and-download).
+
+Create a separate Python environment and install `qwen-tts` there. Qwen recommends Python 3.12; the package also declares
+support for Python 3.11. Install a CUDA-enabled PyTorch build compatible with your GPU first, then install `qwen-tts`.
+For example, from the repository folder with a compatible Python already installed:
+
+```powershell
+python -m venv .venv-qwen
+.\.venv-qwen\Scripts\python.exe -m pip install --upgrade pip
+# Install CUDA-enabled PyTorch and torchaudio using the command for your system from pytorch.org.
+.\.venv-qwen\Scripts\python.exe -m pip install qwen-tts
+```
+
+Choose that environment's `python.exe` in **Qwen Python executable**. The installed Voicy app needs its full absolute
+path. The model cache defaults to Voicy's app data folder on C:. You can choose a different **Model cache folder** on
+another drive. Allow at least 6 GB free there. The first test downloads approximately
+4.52 GB of model and tokenizer files; later runs reuse them. The model also requires free space for Python and
+PyTorch, which are separate from the model download. Voicy sets `HF_HOME` for the Qwen worker to the selected folder.
+The worker uses CUDA with bfloat16 and PyTorch SDPA attention, so it does not require FlashAttention 2.
+[Qwen setup and Python API](https://github.com/QwenLM/Qwen3-TTS#quickstart),
+[model files](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice/tree/main).
 
 ## Troubleshooting
 
