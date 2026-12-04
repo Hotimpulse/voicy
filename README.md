@@ -1,7 +1,7 @@
 # Voicy
 
 [Latest Windows release](https://github.com/Hotimpulse/voicy/releases/latest) ·
-[v0.3.0 release notes](docs/releases/v0.3.0.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[v0.3.1 release notes](docs/releases/v0.3.1.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Progress](progress/2026-12-04-local-models-and-release.md)
 
 Voicy is a Windows 11 desktop creator utility. It records from a selected microphone, transcribes with local
@@ -47,13 +47,13 @@ Check runtime reuse without building an installer with `node scripts/verify-elec
 The unsigned Windows installer is emitted to:
 
 ```text
-release-local\Voicy-0.3.0-Setup.exe
+release-local\Voicy-0.3.1-Setup.exe
 ```
 
 ## Publish releases and update installed users
 
-Push a tag such as `v0.3.0` after updating the matching package and lockfile versions and versioned release notes.
-Run `node scripts/verify-release.cjs --tag v0.3.0` before tagging. GitHub Actions runs formatting and test checks, builds the Windows
+Push a tag such as `v0.3.1` after updating the matching package and lockfile versions and versioned release notes.
+Run `node scripts/verify-release.cjs --tag v0.3.1` before tagging. GitHub Actions runs formatting and test checks, builds the Windows
 installer, attaches the updater metadata to a published GitHub Release, and makes the upper-right download arrow
 update installed users. See [docs/RELEASING.md](docs/RELEASING.md) for the release checklist.
 
@@ -186,5 +186,5 @@ Chat TTS voice references, generated temporary WAV files, transcripts, and optio
 Voicy project. Do not commit voice recordings, `.env` files, API keys, relay tokens, or model files.
 
 Current implementation details live in [Architecture](docs/ARCHITECTURE.md). Dated audits and research remain historical
-records; [the v0.3.0 progress report](progress/2026-12-04-local-models-and-release.md) records the completed work and its
+records; [the v0.3.1 progress report](progress/2026-12-04-local-models-and-release.md) records the completed work and its
 validation. Repository formatting excludes local build outputs, Python environments, and temporary UI/media fixtures.

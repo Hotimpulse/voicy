@@ -1,7 +1,7 @@
 # Releasing Voicy and updating installed users
 
 Voicy uses Electron Builder and Electron Updater with the public GitHub Releases repository
-[Hotimpulse/voicy](https://github.com/Hotimpulse/voicy/releases). The current release line is **v0.3.0**.
+[Hotimpulse/voicy](https://github.com/Hotimpulse/voicy/releases). The current release line is **v0.3.1**.
 
 ## Prepare one version
 
@@ -10,15 +10,15 @@ Voicy uses Electron Builder and Electron Updater with the public GitHub Releases
 3. Run the checks and build the Windows release:
 
    ```powershell
-   node scripts/verify-release.cjs --tag v0.3.0
+   node scripts/verify-release.cjs --tag v0.3.1
    npm run lint
    npm test
    python -m unittest discover -s resources -p "test_*.py"
    npm run dist:win:release
-   node scripts/verify-release.cjs --tag v0.3.0 --artifacts release
+   node scripts/verify-release.cjs --tag v0.3.1 --artifacts release
    ```
 
-   Use the version being released in place of `v0.3.0`. Optional renderer checks use isolated Electron fixtures in
+   Use the version being released in place of `v0.3.1`. Optional renderer checks use isolated Electron fixtures in
    `scripts/verify-models-ui.cjs`, `verify-media-workspaces-ui.cjs` and `verify-sound-effects-ui.cjs`; clear
    `ELECTRON_RUN_AS_NODE` before invoking them. Real GPU/model inference is verified locally, rather than downloading
    large weights into hosted CI.
@@ -28,8 +28,8 @@ Voicy uses Electron Builder and Electron Updater with the public GitHub Releases
 5. Commit and push the source and matching tag, preserving remote history:
 
    ```powershell
-   git tag -a v0.3.0 -m "Voicy v0.3.0"
-   git push --atomic origin main refs/tags/v0.3.0
+   git tag -a v0.3.1 -m "Voicy v0.3.1"
+   git push --atomic origin main refs/tags/v0.3.1
    ```
 
 Do not move a published tag or reuse its version for different application binaries. The historical `v0.2.1` tag contained

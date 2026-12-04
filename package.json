@@ -1,6 +1,6 @@
 {
   "name": "voicy",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Local-first Windows dictation and media creator tools.",
   "author": "Voicy",
   "private": true,
@@ -26,11 +26,11 @@
     "electron-updater": "^6.8.9",
     "lucide-react": "^1.51.0",
     "react": "^19.3.0",
+    "react-aria-components": "^1.21.1",
     "react-dom": "^19.3.0",
     "sql.js": "^1.14.2",
-    "ws": "^8.22.0",
-    "zustand": "^5.0.15",
-    "react-aria-components": "^1.21.1"
+    "ws": "^8.23.1",
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",

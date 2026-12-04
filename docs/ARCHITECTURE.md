@@ -1,6 +1,6 @@
 # Voicy architecture
 
-Current implementation for v0.3.0, updated 2026-12-04. The [July architecture review](ARCHITECTURE_REVIEW_2026-07-18.md)
+Current implementation for v0.3.1, updated 2026-12-04. The [July architecture review](ARCHITECTURE_REVIEW_2026-07-18.md)
 records historical findings; its proposed work is not a description of every current module.
 
 ## Process and ownership model
@@ -133,4 +133,4 @@ The package and lockfile versions, `v<version>` tag, and versioned Markdown note
 cover formatting, Vitest, standard-library Python tests and a Windows build. `verify-release.cjs` checks the installer,
 blockmap and `latest.yml`, including installer size and SHA-512. Actions uploads all assets to a draft before marking it
 stable/latest. Electron Updater discovers that metadata; the user invokes download/install from the top bar. See
-[Releasing](RELEASING.md) and [the v0.3.0 progress report](../progress/2026-12-04-local-models-and-release.md).
+[Releasing](RELEASING.md) and [the v0.3.1 progress report](../progress/2026-12-04-local-models-and-release.md).

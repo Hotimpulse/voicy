@@ -7,4 +7,5 @@ debug/
 .venv*/
 **/__pycache__/
 .agents/
+skills/
 .git/

@@ -1,6 +1,17 @@
 # Changelog
 
+## 0.3.1 — 2026-12-04
+
+- Published the local model management and creator workflows described below as the next stable release after v0.2.0.
+- Scoped formatting checks to app/project sources by excluding bundled agent skills, fixing the clean-checkout release gate.
+- Updated the WebSocket dependency to patched ws 8.23.1.
+- Preserved the failed v0.3.0 preparation tag; no v0.3.0 app release was published.
+
+See [v0.3.1 release notes](docs/releases/v0.3.1.md).
+
 ## 0.3.0 — 2026-12-04
+
+Prepared feature version; the hosted formatting gate stopped publication. These features ship in v0.3.1.
 
 - Grouped video and audio tools into shared workspaces that preserve drafts and active jobs.
 - Added local NVIDIA face swapping with HyperSwap A/B/C and InSwapper FP16, three-second previews, reference-face

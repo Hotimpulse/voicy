@@ -1,6 +1,6 @@
 # Local image models
 
-Status for v0.3.0: Thumbnail uses the externally owned shared ComfyUI installation. The app's **Models** page manages
+Status for v0.3.1: Thumbnail uses the externally owned shared ComfyUI installation. The app's **Models** page manages
 supported speech/audio/video snapshots; it does not replace shared ComfyUI image models. See
 [Model repositories](MODEL_REPOSITORIES.md) and [Architecture](ARCHITECTURE.md) for ownership and storage rules.
 

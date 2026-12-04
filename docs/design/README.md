@@ -1,7 +1,7 @@
 # Navigation redesign
 
-This page preserves the original design validation. For the shipped v0.3.0 domain workspaces and Models page, see
-[current architecture](../ARCHITECTURE.md), [release notes](../releases/v0.3.0.md), and
+This page preserves the original design validation. For the shipped v0.3.1 domain workspaces and Models page, see
+[current architecture](../ARCHITECTURE.md), [release notes](../releases/v0.3.1.md), and
 [the latest progress report](../../progress/2026-12-04-local-models-and-release.md).
 
 The left sidebar adapts the [shadcn React Aria sidebar](https://ui.shadcn.com/docs/components/aria/sidebar) to Voicy's CSS tokens. It has grouped links, active states, tooltips when collapsed, a persistent desktop preference, and a modal drawer for narrow windows. Ctrl+B toggles it outside text fields. Workspace views stay mounted after their first visit to preserve ongoing work.
