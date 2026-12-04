@@ -1,4 +1,4 @@
-# v0.3.1 implementation and release progress
+# v0.3.2 implementation and release progress
 
 Date: 2026-12-04 (Europe/Moscow). This report records the local creator/model work and the accumulated changes released
 since the public v0.2.0. The source of truth for current structure is [Architecture](../docs/ARCHITECTURE.md).
@@ -36,13 +36,13 @@ since the public v0.2.0. The source of truth for current structure is [Architect
 
 ## Release preparation
 
-- [x] Select v0.3.1 and synchronize package/lockfile versions. The historical v0.2.1 tag still declared package 0.2.0;
+- [x] Select v0.3.2 and synchronize package/lockfile versions. The historical v0.2.1 tag still declared package 0.2.0;
       version checks now reject that mismatch.
 - [x] Update README, feature guides, current architecture, historical-audit follow-through, changelog and versioned notes.
 - [x] Ignore temporary media, Electron test profiles, debug outputs and local environments for public source publication.
 - [x] Gate releases on formatting, application/Python tests, build, and installer/updater version/size/SHA-512 verification.
 - [x] Stage release assets in a draft before publishing stable/latest; refuse to overwrite live assets on a workflow rerun.
-- [ ] Publish through the matching `v0.3.1` tag and `.github/workflows/release.yml`; the published release and workflow run
+- [ ] Publish through the matching `v0.3.2` tag and `.github/workflows/release.yml`; the published release and workflow run
       are the authoritative delivery records, rather than a checked-in copy of a local installer.
 
 ## Follow-up constraints
@@ -55,7 +55,9 @@ since the public v0.2.0. The source of truth for current structure is [Architect
 
 ## Hosted build follow-through
 
-The [v0.3.0 preparation run](https://github.com/Hotimpulse/voicy/actions/runs/47306238005) stopped at formatting because the clean checkout included bundled agent skills that the local linked directory skipped. No app release was published. Bundled skills are now excluded from project formatting; v0.3.1 retains the feature work and preserves the original tag history.
+The [v0.3.0 preparation run](https://github.com/Hotimpulse/voicy/actions/runs/47306238005) stopped at formatting because the clean checkout included bundled agent skills that the local linked directory skipped. No app release was published. Bundled skills are now excluded from project formatting.
+
+The [v0.3.1 preparation run](https://github.com/Hotimpulse/voicy/actions/runs/47307729276) passed formatting and 147 application tests, but the native Windows helper test hit Vitest's default five-second limit. Its three PowerShell processes each have a ten-second timeout. The test now has a scoped 35-second limit; all assertions and subprocess limits remain enabled. v0.3.2 retains the feature work and preserves both preparation tags.
 
 The final production dependency audit identified the ws automatic-pong memory exhaustion advisory. The shipped dependency
 was updated to compatible ws 8.23.1 before publication.

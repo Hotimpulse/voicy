@@ -100,6 +100,8 @@ describe('final transcript delivery', () => {
           timeoutMs: 10000,
         })
       ).rejects.toMatchObject({ exitCode: 42 });
-    }
+    },
+    // Three bounded PowerShell processes can exceed Vitest's 5s default on a cold Windows runner.
+    35_000
   );
 });

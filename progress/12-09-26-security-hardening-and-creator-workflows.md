@@ -5,7 +5,7 @@ Source audit: `progress/findings.md` (2026-08-31)
 
 This progress pass records the implemented refactors and features that followed the audit.
 
-Follow-through: [v0.3.1 progress, 2026-12-04](2026-12-04-local-models-and-release.md) records the current media workspaces,
+Follow-through: [v0.3.2 progress, 2026-12-04](2026-12-04-local-models-and-release.md) records the current media workspaces,
 local face swapping, model version management, stop-to-deliver dictation and release gates. Some descriptions below,
 including live transcription and the earlier updater design, are historical; see [current architecture](../docs/ARCHITECTURE.md).
 

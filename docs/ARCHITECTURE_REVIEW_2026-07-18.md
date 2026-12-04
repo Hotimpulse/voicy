@@ -4,7 +4,7 @@
 **Status:** Recommendations only; no implementation changes were made as part of this review.
 
 This is a historical audit. Current implementation is documented in [Architecture](ARCHITECTURE.md), with delivery evidence
-in [the v0.3.1 progress report](../progress/2026-12-04-local-models-and-release.md).
+in [the v0.3.2 progress report](../progress/2026-12-04-local-models-and-release.md).
 
 ## Implementation follow-through — 2026-12-04
 
