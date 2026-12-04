@@ -28,6 +28,7 @@ since the public v0.2.0. The source of truth for current structure is [Architect
       cancellation, errors, search and filtering.
 - [x] Media workspace checks passed at 1600/1100/840 window widths, covering legacy routes, draft/job preservation,
       responsive model cards, preview results, cancellation and CUDA errors.
+- [x] Sound effects renderer checks passed at 1600/1100/760 window widths.
 - [x] RTX 3090: HyperSwap and InSwapper previews, a nonzero-start audio preview and a full audio-bearing video export.
 - [x] A real Vocos snapshot downloaded/verified/loaded through an isolated selection. Qwen generated speech using selected
       local files with networking disabled. Temporary verification snapshots were removed after use.
@@ -42,8 +43,20 @@ since the public v0.2.0. The source of truth for current structure is [Architect
 - [x] Ignore temporary media, Electron test profiles, debug outputs and local environments for public source publication.
 - [x] Gate releases on formatting, application/Python tests, build, and installer/updater version/size/SHA-512 verification.
 - [x] Stage release assets in a draft before publishing stable/latest; refuse to overwrite live assets on a workflow rerun.
-- [ ] Publish through the matching `v0.3.2` tag and `.github/workflows/release.yml`; the published release and workflow run
+- [x] Publish through the matching `v0.3.2` tag and `.github/workflows/release.yml`; the published release and workflow run
       are the authoritative delivery records, rather than a checked-in copy of a local installer.
+
+## Public delivery
+
+- Stable/latest: [Voicy v0.3.2](https://github.com/Hotimpulse/voicy/releases/tag/v0.3.2), published 2026-12-04 at 12:41 Moscow time.
+- Source: [45946d1](https://github.com/Hotimpulse/voicy/commit/45946d13b312359b9906ce7f05296202c271890f).
+- [Release workflow](https://github.com/Hotimpulse/voicy/actions/runs/47308295517): both Windows build and publication succeeded.
+  Formatting, 148 application tests, 16 Python tests, TypeScript/Electron build and installer/updater verification passed
+  on the clean hosted checkout. One optional external-media test remains skipped by default.
+- Published assets: `Voicy-0.3.2-Setup.exe` (124,153,759 bytes), its blockmap (130,608 bytes), and `latest.yml` (339 bytes).
+- Downloaded all three public assets after publication. The release validator confirmed version, installer size and
+  updater SHA-512; all three SHA-256 values matched GitHub's published asset digests.
+  Installer SHA-256: `07f45c784e0dc7188b9a73c239fbbc96341ac496eb616ce1503eaf1cb01aec83`.
 
 ## Follow-up constraints
 
