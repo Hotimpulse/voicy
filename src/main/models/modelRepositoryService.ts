@@ -23,6 +23,7 @@ export class ModelRepositoryService {
       soundRoot: () => Promise<string>;
       faceRoot: () => Promise<string>;
       token: () => string | undefined;
+      characterRoot?: () => Promise<string>;
     },
     private readonly processes = new ProcessRunner()
   ) {}
@@ -74,6 +75,7 @@ export class ModelRepositoryService {
           qwenHub: join(qwenCache, 'hub'),
           soundRoot: await this.settings.soundRoot(),
           faceRoot: await this.settings.faceRoot(),
+          characterRoot: await this.settings.characterRoot?.(),
           whisperRoot: join(app.getPath('userData'), 'models'),
           whisper: WHISPER_MODELS.map((model) => ({
             id: `whisper-${model.id}`,

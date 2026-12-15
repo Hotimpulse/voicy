@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.3 — 2026-12-15
+
+- Standardized action buttons, icons, colors and focus states across workspaces. Aligned file pickers and fixed stretched thumbnail editing handles.
+- Added Video → Character replacement using a pinned Openjutsu / MiniMax H3 workflow in local ComfyUI.
+- Added full-video selection and the option to resume interrupted renders from completed clips.
+- Added character/video selection, timed sections, 480p previews, retained source audio, generation provenance and job-scoped cancellation.
+- Added verified resumable model setup on G:, pinned node dependencies, and H3 source monitoring in Models.
+- Fixed the media UI test harness opening an Electron EPIPE dialog when its launcher closed the console pipe.
+
+See [v0.3.3 release notes](docs/releases/v0.3.3.md).
+
 ## 0.3.2 — 2026-12-04
 
 - Includes the local model management and creator workflows below, with the formatting fix and patched ws 8.23.1.

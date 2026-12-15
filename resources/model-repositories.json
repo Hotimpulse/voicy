@@ -121,6 +121,69 @@
       "version": "3.9.2",
       "policy": "monitor",
       "note": "Engine releases can change the command interface. Model weights can be updated above; engine upgrades require a compatible Voicy release."
+    },
+    {
+      "files": [
+        "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "repository": "Comfy-Org/MiniMax-H3",
+      "title": "Character replacement · MiniMax H3 Ref2VA INT8",
+      "id": "character-video",
+      "required": [
+        "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "note": "Shared ComfyUI weights, pinned to the tested Openjutsu workflow. Source updates are checked here; use Character replacement setup for the compatible file set.",
+      "domain": "Video",
+      "policy": "monitor",
+      "cache": "character"
+    },
+    {
+      "files": ["text_encoders/qwen3vl_8b_int8_convrot.safetensors"],
+      "repository": "Comfy-Org/Qwen3-VL",
+      "title": "Character replacement · Qwen3-VL visual describer INT8",
+      "id": "character-describer",
+      "required": ["text_encoders/qwen3vl_8b_int8_convrot.safetensors"],
+      "note": "Shared ComfyUI weights, pinned to the tested Openjutsu workflow. Source updates are checked here; use Character replacement setup for the compatible file set.",
+      "domain": "Video",
+      "policy": "monitor",
+      "cache": "character"
+    },
+    {
+      "files": ["checkpoints/sam3.1_multiplex_fp16.safetensors"],
+      "repository": "Comfy-Org/sam3.1",
+      "title": "Character replacement · SAM 3.1 person tracker",
+      "id": "character-tracker",
+      "required": ["checkpoints/sam3.1_multiplex_fp16.safetensors"],
+      "note": "Shared ComfyUI weights, pinned to the tested Openjutsu workflow. Source updates are checked here; use Character replacement setup for the compatible file set.",
+      "domain": "Video",
+      "policy": "monitor",
+      "cache": "character"
+    },
+    {
+      "files": ["loras/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors"],
+      "repository": "Kijai/MiniMax-H3-experimental",
+      "title": "Character replacement · H3 DMAD acceleration",
+      "id": "character-lora",
+      "required": ["loras/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors"],
+      "note": "Shared ComfyUI weights, pinned to the tested Openjutsu workflow. Source updates are checked here; use Character replacement setup for the compatible file set.",
+      "domain": "Video",
+      "policy": "monitor",
+      "cache": "character"
+    },
+    {
+      "files": ["qwen3vl_32b_minimax_h3_int4_convrot.safetensors"],
+      "repository": "Merserk/MiniMax-H3-INT4-ConvRot",
+      "title": "Character replacement · H3 text encoder INT4",
+      "id": "character-encoder",
+      "required": ["qwen3vl_32b_minimax_h3_int4_convrot.safetensors"],
+      "note": "Shared ComfyUI weights, pinned to the tested Openjutsu workflow. Source updates are checked here; use Character replacement setup for the compatible file set.",
+      "domain": "Video",
+      "policy": "monitor",
+      "cache": "character"
     }
   ]
 }

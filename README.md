@@ -1,12 +1,16 @@
 # Voicy
 
 [Latest Windows release](https://github.com/Hotimpulse/voicy/releases/latest) ·
-[v0.3.2 release notes](docs/releases/v0.3.2.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[v0.3.3 release notes](docs/releases/v0.3.3.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Progress](progress/2026-12-04-local-models-and-release.md)
 
 Voicy is a Windows 11 desktop creator utility. It records from a selected microphone, transcribes with local
 whisper.cpp models, and pastes the cleaned text into the active application. It also includes local-first tools for
 summaries, subtitles, rough cuts, exact-length music beds, chat read-aloud, thumbnail composition, and media downloads.
+
+In **Video → Character replacement**, Openjutsu's MiniMax H3 workflow replaces the main
+person in a video with a character from a picture through the shared local ComfyUI engine.
+See [local setup and generation](docs/CHARACTER_REPLACEMENT.md).
 
 Most processing stays on your computer. Network access is used for model downloads, an LM Studio server you choose,
 an optional OpenAI request, a chat relay that you operate, or the media links you download.
@@ -47,13 +51,13 @@ Check runtime reuse without building an installer with `node scripts/verify-elec
 The unsigned Windows installer is emitted to:
 
 ```text
-release-local\Voicy-0.3.2-Setup.exe
+release-local\Voicy-0.3.3-Setup.exe
 ```
 
 ## Publish releases and update installed users
 
-Push a tag such as `v0.3.2` after updating the matching package and lockfile versions and versioned release notes.
-Run `node scripts/verify-release.cjs --tag v0.3.2` before tagging. GitHub Actions runs formatting and test checks, builds the Windows
+Push a tag such as `v0.3.3` after updating the matching package and lockfile versions and versioned release notes.
+Run `node scripts/verify-release.cjs --tag v0.3.3` before tagging. GitHub Actions runs formatting and test checks, builds the Windows
 installer, attaches the updater metadata to a published GitHub Release, and makes the upper-right download arrow
 update installed users. See [docs/RELEASING.md](docs/RELEASING.md) for the release checklist.
 

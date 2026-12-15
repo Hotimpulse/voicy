@@ -1,12 +1,10 @@
-@use '../../../app/variables' as *;
-
 .workspace {
   min-width: 0;
   padding: 0;
-  border: 1px solid $border-default;
+  border: 1px solid var(--voicy-border-default);
   border-radius: 14px;
   overflow: hidden;
-  background: $surface-panel;
+  background: var(--voicy-surface-panel);
 }
 .toolbar {
   height: 46px;
@@ -14,8 +12,8 @@
   align-items: center;
   gap: 16px;
   padding: 0 14px;
-  border-bottom: 1px solid $border-divider;
-  color: $text-muted;
+  border-bottom: 1px solid var(--voicy-border-divider);
+  color: var(--voicy-text-muted);
   font-size: 12px;
 }
 .toolbar span {
@@ -31,12 +29,12 @@
   display: grid;
   place-items: center;
   padding: clamp(14px, 3vw, 40px);
-  background-color: $surface-inset;
+  background-color: var(--voicy-surface-inset);
   background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%);
+    linear-gradient(45deg, var(--voicy-surface-subtle) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--voicy-surface-subtle) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--voicy-surface-subtle) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--voicy-surface-subtle) 75%);
   background-size: 16px 16px;
 }
 .stage {
@@ -44,8 +42,8 @@
   width: min(100%, 1040px);
   overflow: hidden;
   border-radius: 9px;
-  background: linear-gradient(125deg, #13254b 0%, #3d1c54 57%, #ed6b56 100%);
-  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.33);
+  background: var(--voicy-canvas-stage);
+  box-shadow: 0 24px 54px var(--voicy-shadow);
   touch-action: none;
 }
 .background {
@@ -53,10 +51,7 @@
   inset: 0;
   width: 100% !important;
   height: 100% !important;
-  background:
-    radial-gradient(circle at 80% 37%, rgba(255, 219, 125, 0.8), transparent 19%),
-    linear-gradient(174deg, transparent 58%, rgba(4, 10, 24, 0.87) 59%),
-    linear-gradient(130deg, #153363, #55275b 58%, #dc6551);
+  background: var(--voicy-canvas-landscape);
 }
 .layer {
   position: absolute;
@@ -82,8 +77,8 @@
   line-height: 0.83;
   letter-spacing: -0.05em;
   text-shadow:
-    4px 4px 0 #0b1020,
-    0 8px 18px rgba(0, 0, 0, 0.45);
+    4px 4px 0 var(--voicy-canvas-ink),
+    0 8px 18px var(--voicy-shadow-strong);
 }
 .arrow {
   display: grid;
@@ -92,8 +87,8 @@
   font-family: Arial, sans-serif;
   font-weight: 900;
   text-shadow:
-    3px 3px 0 #fff,
-    0 8px 18px rgba(0, 0, 0, 0.3);
+    3px 3px 0 var(--voicy-canvas-white),
+    0 8px 18px var(--voicy-shadow);
 }
 .stage:focus {
   outline: 0;
@@ -109,7 +104,7 @@
 .groupControls {
   position: absolute;
   pointer-events: none;
-  outline: 2px solid $accent;
+  outline: 2px solid var(--voicy-accent);
   outline-offset: 4px;
 }
 .scaleHandle,
@@ -117,9 +112,9 @@
   position: absolute;
   z-index: 2;
   pointer-events: auto;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
-  background: $accent;
+  border: 2px solid var(--voicy-canvas-white);
+  box-shadow: 0 1px 5px var(--voicy-shadow-strong);
+  background: var(--voicy-accent);
 }
 .scaleHandle {
   width: 11px;
@@ -156,7 +151,7 @@
   transform: translateX(-50%);
   border-radius: 50%;
   padding: 0;
-  color: $button-primary-foreground;
+  color: var(--voicy-button-primary-foreground);
   cursor: grab;
   font-size: 16px;
   line-height: 1;
@@ -168,7 +163,7 @@
   width: 2px;
   height: 12px;
   transform: translateX(-50%);
-  background: $accent;
+  background: var(--voicy-accent);
   content: '';
 }
 .rotateHandle:active {
@@ -180,24 +175,24 @@
   display: grid;
   min-width: 146px;
   overflow: hidden;
-  border: 1px solid $border-control;
-  border-radius: 7px;
+  border: 1px solid var(--voicy-border-control);
+  border-radius: var(--voicy-button-radius);
   padding: 4px;
-  background: $surface-panel;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  background: var(--voicy-surface-panel);
+  box-shadow: 0 12px 30px var(--voicy-shadow-strong);
 }
 .contextMenu button {
-  min-height: $button-height-compact;
+  min-height: var(--voicy-button-height);
   border: 0;
-  border-radius: $button-radius;
-  padding: 0 $button-padding-inline-compact;
-  color: $text-primary;
+  border-radius: var(--voicy-button-radius);
+  padding: 0 var(--voicy-button-padding-inline-compact);
+  color: var(--voicy-text-primary);
   text-align: left;
   background: transparent;
   cursor: pointer;
-  font-size: $button-font-size;
-  font-weight: $button-font-weight;
+  font-size: var(--voicy-button-font-size);
+  font-weight: var(--voicy-button-font-weight);
 }
 .contextMenu button:hover {
-  background: $surface-hover;
+  background: var(--voicy-surface-hover);
 }

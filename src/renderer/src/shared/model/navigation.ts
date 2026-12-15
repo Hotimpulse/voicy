@@ -11,6 +11,7 @@ import {
   Scissors,
   Film,
   ScanFace,
+  PersonStanding,
   Boxes,
 } from 'lucide-react';
 
@@ -29,6 +30,12 @@ export type AppView = (typeof appNavigation)[number]['id'];
 export const mediaTools = {
   video: [
     { id: 'face-swap', title: 'Face swap', icon: ScanFace, description: 'Swap a portrait into a video on your GPU.' },
+    {
+      id: 'character-replacement',
+      title: 'Character replacement',
+      icon: PersonStanding,
+      description: 'Replace the main person with a character from a picture.',
+    },
     { id: 'rough-cut', title: 'Rough cut', icon: Scissors, description: 'Select takes from a word-timed transcript.' },
     {
       id: 'video-subtitles',

@@ -1,4 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type {
+  CharacterReplacementSettings,
+  CharacterReplacementStatus,
+  CharacterReplacementRequest,
+  CharacterReplacementResult,
+} from '../shared/characterReplacement';
 import type { ModelRepositoryLibrary } from '../shared/modelRepositories';
 import type {
   FaceSwapModel,
@@ -56,6 +62,28 @@ import type {
 } from '../shared/soundEffects';
 
 const api = {
+  getCharacterReplacementSettings: () =>
+    ipcRenderer.invoke('character-replacement:settings') as Promise<CharacterReplacementSettings>,
+  saveCharacterReplacementSettings: (value: CharacterReplacementSettings) =>
+    ipcRenderer.invoke('character-replacement:save-settings', value) as Promise<CharacterReplacementSettings>,
+  getCharacterReplacementStatus: () =>
+    ipcRenderer.invoke('character-replacement:status') as Promise<CharacterReplacementStatus>,
+  getCharacterReplacementProgress: () =>
+    ipcRenderer.invoke('character-replacement:progress') as Promise<
+      Pick<CharacterReplacementStatus, 'run' | 'memoryProtection'>
+    >,
+  installCharacterReplacement: () =>
+    ipcRenderer.invoke('character-replacement:install') as Promise<CharacterReplacementStatus>,
+  startCharacterReplacementEngine: () =>
+    ipcRenderer.invoke('character-replacement:start') as Promise<CharacterReplacementStatus>,
+  generateCharacterReplacement: (value: CharacterReplacementRequest) =>
+    ipcRenderer.invoke('character-replacement:generate', value) as Promise<CharacterReplacementResult>,
+  resumeCharacterReplacement: (runId: string) =>
+    ipcRenderer.invoke('character-replacement:resume', runId) as Promise<CharacterReplacementResult>,
+  getCharacterReplacementVideoDuration: (path: string) =>
+    ipcRenderer.invoke('character-replacement:video-duration', path) as Promise<number>,
+  pickCharacterReplacementFile: (kind: 'source' | 'target' | keyof CharacterReplacementSettings) =>
+    ipcRenderer.invoke('character-replacement:pick', kind) as Promise<string>,
   listModelRepositories: () => ipcRenderer.invoke('model-repositories:list') as Promise<ModelRepositoryLibrary>,
   checkModelRepositories: (id?: string) =>
     ipcRenderer.invoke('model-repositories:check', id) as Promise<ModelRepositoryLibrary>,

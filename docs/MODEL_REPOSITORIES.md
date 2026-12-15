@@ -1,5 +1,9 @@
 # Model repository versions
 
+Local v0.3.3 also inventories the H3, SAM, acceleration and encoder repositories used by Character replacement. Their
+installed revisions come from the verified shared ComfyUI setup manifest. These sources are monitored here; the compatible
+weight/node set is installed through Character replacement → Local setup. See [the workflow guide](CHARACTER_REPLACEMENT.md).
+
 Open **Models** in the sidebar. Existing caches are detected in place; new immutable snapshots default to
 `G:\COMFY_MODELS\voicy-models`.
 

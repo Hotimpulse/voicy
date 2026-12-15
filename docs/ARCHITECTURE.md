@@ -1,6 +1,6 @@
 # Voicy architecture
 
-Current implementation for v0.3.2, updated 2026-12-04. The [July architecture review](ARCHITECTURE_REVIEW_2026-07-18.md)
+Current implementation includes local v0.3.3 character replacement on top of published v0.3.2, updated 2026-12-04. The [July architecture review](ARCHITECTURE_REVIEW_2026-07-18.md)
 records historical findings; its proposed work is not a description of every current module.
 
 ## Process and ownership model
@@ -29,20 +29,21 @@ credentials are encrypted with Electron `safeStorage`; renderer status reports w
 
 ## Module interfaces
 
-| Module                             | Interface and responsibility                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `config/ConfigStore`               | Validated section patches, migration/recovery, serialized temporary-file/rename persistence.                    |
-| `dictation/DictationController`    | Session-scoped recording, Stop/finalization, cancellation and one final text delivery.                          |
-| `recordings/DictationAudioStore`   | Durable acknowledged PCM chunks, bounded WAV segments and retained recovery audio.                              |
-| `models/ModelManager`              | Whisper file status/integrity and the path selected by model version management.                                |
-| `models/ModelRepositoryService`    | List, check, update and rollback; runs the standard-library Python repository manager.                          |
-| `faceSwap/FaceSwapService`         | Isolated FaceFusion installation, model status, preview/render jobs and partial-output cleanup.                 |
-| `soundEffects/SoundEffectsService` | Per-model environments, downloads, single/batch generation and structured worker events.                        |
-| `chatTts/ChatTtsController`        | Authenticated relay queue, F5/Qwen worker lifetime, saved-voice inputs and WAV synthesis/export.                |
-| `downloader/MediaDownloader`       | Runtime discovery, link inspection, format selection, previews/trims, history and owned server cleanup.         |
-| `thumbnails`                       | SQL.js project/secret persistence, image composition inputs, shared ComfyUI and optional remote image requests. |
-| `jobs/JobManager`                  | Queryable job snapshots, progress, cancellation controllers and terminal states.                                |
-| `jobs/ProcessRunner`               | Child-process execution, bounded diagnostics, optional deadlines, cancellation and Windows tree termination.    |
+| Module                                             | Interface and responsibility                                                                                    |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `config/ConfigStore`                               | Validated section patches, migration/recovery, serialized temporary-file/rename persistence.                    |
+| `dictation/DictationController`                    | Session-scoped recording, Stop/finalization, cancellation and one final text delivery.                          |
+| `recordings/DictationAudioStore`                   | Durable acknowledged PCM chunks, bounded WAV segments and retained recovery audio.                              |
+| `models/ModelManager`                              | Whisper file status/integrity and the path selected by model version management.                                |
+| `models/ModelRepositoryService`                    | List, check, update and rollback; runs the standard-library Python repository manager.                          |
+| `faceSwap/FaceSwapService`                         | Isolated FaceFusion installation, model status, preview/render jobs and partial-output cleanup.                 |
+| `characterReplacement/CharacterReplacementService` | Local ComfyUI readiness/setup, bounded video sections, pinned Openjutsu H3 jobs and owned-output verification.  |
+| `soundEffects/SoundEffectsService`                 | Per-model environments, downloads, single/batch generation and structured worker events.                        |
+| `chatTts/ChatTtsController`                        | Authenticated relay queue, F5/Qwen worker lifetime, saved-voice inputs and WAV synthesis/export.                |
+| `downloader/MediaDownloader`                       | Runtime discovery, link inspection, format selection, previews/trims, history and owned server cleanup.         |
+| `thumbnails`                                       | SQL.js project/secret persistence, image composition inputs, shared ComfyUI and optional remote image requests. |
+| `jobs/JobManager`                                  | Queryable job snapshots, progress, cancellation controllers and terminal states.                                |
+| `jobs/ProcessRunner`                               | Child-process execution, bounded diagnostics, optional deadlines, cancellation and Windows tree termination.    |
 
 This is a mixed implementation: long operations increasingly use the shared job/process modules, while some older feature
 process helpers and the persistent speech worker retain dedicated lifecycles. The rough-cut pipeline remains a large module;
@@ -107,6 +108,24 @@ a stale derived BF16 main checkpoint from another selected snapshot.
 Thumbnail generation submits to the shared ComfyUI loopback endpoint and does not stop that external engine. Generated
 layers and PNG metadata record their actual model and prompt. The downloader owns its preview resources and persistent
 history. Network use and optional access requirements are described in the feature guides.
+
+Character replacement uses a pinned Openjutsu API graph and the same loopback ComfyUI engine. The main process trims the
+requested section with FFmpeg, supplies silence for soundless clips, streams local uploads and submits one uniquely named
+H3 job. It validates output ownership before saving an MP4 and a settings/model-revision sidecar. Unconfirmed jobs leave a
+pending receipt for recovery. Cancellation deletes only the owned queue item and uses ComfyUI 0.46's guarded `prompt_id`
+interrupt; the app never issues a global interrupt or stops the shared engine.
+
+The setup worker installs exact node revisions on G: and exposes them through junctions in the existing ComfyUI installation.
+CUDA/Torch versions are constrained while adding dependencies. Model files are downloaded into resumable chunks, checked
+against pinned upstream size/SHA-256 and replaced only after verification. The setup manifest records verified files and
+timestamps. Models monitors these external ComfyUI source revisions; workflow compatibility remains pinned.
+
+H3 generation is bounded to sequential clips of at most six seconds. FFmpeg resizes inputs before decoding, aligns each
+render to source timing, then joins clips and restores the continuous original soundtrack. Completed clips and run manifests
+survive errors. Prompt-scoped WebSocket events supply stage progress; a durable run snapshot supplies percentages, elapsed
+time, estimated remaining time and errors across Refresh/restart. Windows ComfyUI launches run inside a committed-memory
+Job Object with an independent RAM/commit watchdog. The 2 GiB OS protection target has a 2 GiB early-stop margin; other
+programs can still consume system RAM. See [character replacement](CHARACTER_REPLACEMENT.md).
 
 ## Storage
 

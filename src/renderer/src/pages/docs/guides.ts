@@ -20,6 +20,42 @@ interface DocGuide {
 
 export const docGuides: DocGuide[] = [
   {
+    id: 'character-replacement',
+    title: 'Character replacement',
+    group: 'Tools',
+    description: 'Replace the main person in a video with a character from a picture, locally.',
+    view: 'character-replacement',
+    toolLabel: 'character replacement',
+    sections: [
+      {
+        id: 'setup',
+        title: 'Local H3 setup',
+        paragraphs: [
+          'Character replacement uses a pinned Openjutsu workflow with MiniMax H3, SAM 3.1 tracking and Qwen3-VL descriptions in your local ComfyUI engine. Install / repair dependencies verifies weights and installs the required node packs. Models default to G:\\COMFY_MODELS\\models\\ComfyUI.',
+          'Choose your existing ComfyUI installation under Models and folders. Start ComfyUI after installation; if it was already running, restart it to load the new nodes. The same engine and queue serve Thumbnail generation. Voicy never sends these inputs to a hosted generation API.',
+        ],
+      },
+      {
+        id: 'generate',
+        title: 'Replace a character',
+        paragraphs: [
+          'Choose a clear character picture showing the intended outfit, then a driving video with one main person. New videos default to their full length; Use full video restores that selection after trimming. The workflow replaces the main tracked person, so begin with an uncluttered clip. If a render stops, Resume render keeps completed clips and reconnects to its existing job or continues the remaining clips using the saved settings.',
+          'Preview renders three seconds at 480p. Generate video processes the selected section at the chosen resolution. Start at 480p; longer clips and higher resolutions need more time and memory. The final MP4 preserves the original section’s audio, and a JSON sidecar records the settings and source revisions.',
+          'Generation options include hats in the replacement area or let H3 hear the source audio. By default the generator hears silence to reduce invented singing, while final assembly restores the original soundtrack.',
+        ],
+      },
+      {
+        id: 'jobs',
+        title: 'Jobs and recovery',
+        paragraphs: [
+          'Switching Video tabs preserves the draft and job. Cancel targets only this job in the shared queue. If submission or output confirmation fails, check ComfyUI before retrying; completed outputs and generation checkpoints can remain on the model drive.',
+          'The workflow follows the selected person’s performance but can change details, hands, occlusions or identity. Preview the actual inputs before a longer render.',
+        ],
+        links: [{ title: 'Open character replacement', href: '#character-replacement' }],
+      },
+    ],
+  },
+  {
     id: 'start',
     title: 'Quick start',
     group: 'Getting started',
@@ -579,6 +615,6 @@ export function docHref(topic: string, section?: string): string {
 export function getDocLocation(hash: string): { topic: string; section?: string } {
   const [, rawTopic, section] = hash.replace(/^#\/?/, '').split('/');
   const topic = rawTopic === 'subtitles' ? 'video-subtitles' : rawTopic;
-  const guide = docGuides.find((item) => item.id === topic) ?? docGuides[0];
+  const guide = docGuides.find((item) => item.id === topic) ?? docGuides.find((item) => item.id === 'start')!;
   return { topic: guide.id, section: guide.sections.some((item) => item.id === section) ? section : undefined };
 }

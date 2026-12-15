@@ -1,6 +1,6 @@
 {
   "name": "voicy",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Local-first Windows dictation and media creator tools.",
   "author": "Voicy",
   "private": true,
@@ -130,6 +130,22 @@
       {
         "from": "resources/sound-effects-stable-audio-open-requirements.txt",
         "to": "sound-effects-stable-audio-open-requirements.txt"
+      },
+      {
+        "to": "character_replacement_setup.py",
+        "from": "resources/character_replacement_setup.py"
+      },
+      {
+        "to": "character_comfy_launcher.py",
+        "from": "resources/character_comfy_launcher.py"
+      },
+      {
+        "to": "character-replacement-models.json",
+        "from": "resources/character-replacement-models.json"
+      },
+      {
+        "to": "licenses/Openjutsu-LICENSE",
+        "from": "resources/openjutsu/LICENSE"
       }
     ],
     "win": {

@@ -1,16 +1,14 @@
-@use '../../app/variables' as *;
-
 .shell {
   height: 100%;
   display: grid;
   grid-template-columns: 208px minmax(0, 1fr) 176px;
-  background: $surface-page;
+  background: var(--voicy-surface-page);
 }
 .topics {
   min-height: 0;
   overflow-y: auto;
   padding: 20px 12px;
-  border-right: 1px solid $border-divider;
+  border-right: 1px solid var(--voicy-border-divider);
 }
 .search {
   position: relative;
@@ -33,33 +31,33 @@
     margin: 0 10px 8px;
     font-size: 11px;
     font-weight: 600;
-    color: $text-muted;
+    color: var(--voicy-text-muted);
   }
   a {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 40px;
+    min-height: var(--voicy-button-height);
     padding: 0 10px;
-    border-radius: 7px;
-    color: $text-secondary;
+    border-radius: var(--voicy-button-radius);
+    color: var(--voicy-text-secondary);
     text-decoration: none;
     font-size: 13px;
     &:hover {
-      background: $surface-hover;
-      color: $text-heading;
+      background: var(--voicy-surface-hover);
+      color: var(--voicy-text-heading);
     }
     &[aria-current] {
-      background: $accent-surface;
-      color: $accent;
+      background: var(--voicy-accent-surface);
+      color: var(--voicy-accent);
       font-weight: 600;
     }
   }
 }
 .noResults {
   padding: 0 10px;
-  color: $text-muted;
+  color: var(--voicy-text-muted);
   font-size: 13px;
 }
 .article {
@@ -77,13 +75,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: $text-muted;
+  color: var(--voicy-text-muted);
   font-size: 12px;
   a {
     color: inherit;
     text-decoration: none;
     &:hover {
-      color: $accent;
+      color: var(--voicy-accent);
     }
   }
 }
@@ -96,27 +94,27 @@
   }
   p {
     margin: 12px 0 20px;
-    color: $text-secondary;
+    color: var(--voicy-text-secondary);
     font-size: 14px;
     line-height: 1.7;
   }
 }
 .openTool {
   display: inline-flex;
-  height: 40px;
+  height: var(--voicy-button-height);
   gap: 12px;
   align-items: center;
-  padding: 0 14px;
-  border-radius: 7px;
-  background: $accent;
-  color: $button-primary-foreground;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0 var(--voicy-button-padding-inline);
+  border-radius: var(--voicy-button-radius);
+  background: var(--voicy-button-primary-background);
+  color: var(--voicy-button-primary-foreground);
+  font-size: var(--voicy-button-font-size);
+  font-weight: var(--voicy-button-font-weight);
   text-decoration: none;
 }
 .section {
   padding: 24px 0;
-  border-top: 1px solid $border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
   scroll-margin-top: 24px;
   h2 {
     display: flex;
@@ -126,15 +124,15 @@
     font-weight: 600;
   }
   h2 a {
-    color: $text-heading;
+    color: var(--voicy-text-heading);
     text-decoration: none;
     &:hover {
-      color: $accent;
+      color: var(--voicy-accent);
     }
   }
   p {
     margin: 14px 0 0 40px;
-    color: $text-secondary;
+    color: var(--voicy-text-secondary);
     font-size: 13px;
     line-height: 1.8;
     overflow-wrap: anywhere;
@@ -143,9 +141,9 @@
     margin: 16px 0 0 40px;
     padding: 16px;
     overflow-x: auto;
-    border: 1px solid $border-default;
+    border: 1px solid var(--voicy-border-default);
     border-radius: 8px;
-    background: $surface-inset;
+    background: var(--voicy-surface-inset);
     font-size: 12px;
     line-height: 1.8;
   }
@@ -157,8 +155,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: $accent-surface;
-  color: $accent;
+  background: var(--voicy-accent-surface);
+  color: var(--voicy-accent);
   font-size: 12px;
 }
 .related {
@@ -169,16 +167,17 @@
   a {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: var(--voicy-button-height);
     gap: 8px;
-    padding: 0 12px;
-    border: 1px solid $border-default;
-    border-radius: 7px;
-    color: $text-primary;
+    padding: 0 var(--voicy-button-padding-inline);
+    font-weight: var(--voicy-button-font-weight);
+    border: 1px solid var(--voicy-border-default);
+    border-radius: var(--voicy-button-radius);
+    color: var(--voicy-text-primary);
     text-decoration: none;
     font-size: 12px;
     &:hover {
-      background: $surface-hover;
+      background: var(--voicy-surface-hover);
     }
   }
 }
@@ -188,13 +187,13 @@
   gap: 12px;
   margin: 16px 0 32px;
   padding: 16px;
-  border: 1px solid $accent-border-muted;
+  border: 1px solid var(--voicy-accent-border-muted);
   border-radius: 8px;
-  background: $accent-surface;
-  color: $text-secondary;
+  background: var(--voicy-accent-surface);
+  color: var(--voicy-text-secondary);
   svg {
     flex-shrink: 0;
-    color: $accent;
+    color: var(--voicy-accent);
   }
   p {
     margin: 0;
@@ -210,20 +209,21 @@
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 20px;
-  border-top: 1px solid $border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
   a {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    min-height: 40px;
-    padding: 0 12px;
-    border: 1px solid $border-default;
-    border-radius: 7px;
-    color: $text-primary;
+    min-height: var(--voicy-button-height);
+    padding: 0 var(--voicy-button-padding-inline);
+    font-weight: var(--voicy-button-font-weight);
+    border: 1px solid var(--voicy-border-default);
+    border-radius: var(--voicy-button-radius);
+    color: var(--voicy-text-primary);
     text-decoration: none;
     font-size: 12px;
     &:hover {
-      background: $surface-hover;
+      background: var(--voicy-surface-hover);
     }
   }
 }
@@ -231,7 +231,7 @@
   overflow-y: auto;
   min-height: 0;
   padding: 32px 16px;
-  border-left: 1px solid $border-divider;
+  border-left: 1px solid var(--voicy-border-divider);
   h2 {
     margin-bottom: 12px;
     font-size: 12px;
@@ -240,24 +240,24 @@
   a {
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: var(--voicy-button-height);
     padding: 0 8px;
-    border-left: 1px solid $border-default;
-    color: $text-muted;
+    border-left: 1px solid var(--voicy-border-default);
+    color: var(--voicy-text-muted);
     font-size: 12px;
     line-height: 1.5;
     text-decoration: none;
     &:hover,
     &[aria-current] {
-      border-color: $accent;
-      color: $accent;
+      border-color: var(--voicy-accent);
+      color: var(--voicy-accent);
     }
   }
 }
 .outlineRelated {
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid $border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
 }
 @container workspace (max-width: 1040px) {
   .shell {
@@ -276,7 +276,7 @@
     max-height: 160px;
     padding: 12px;
     border-right: 0;
-    border-bottom: 1px solid $border-divider;
+    border-bottom: 1px solid var(--voicy-border-divider);
   }
   .search {
     margin-bottom: 10px;

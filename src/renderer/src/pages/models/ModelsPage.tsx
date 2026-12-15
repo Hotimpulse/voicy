@@ -103,7 +103,7 @@ export function ModelsPage() {
         </span>
         <span>
           <ArrowDownToLine size={17} />
-          <strong>{updates.length}</strong> updates
+          <strong>{updates.length}</strong> {updates.length === 1 ? 'update' : 'updates'}
         </span>
         <span>
           <Check size={17} />

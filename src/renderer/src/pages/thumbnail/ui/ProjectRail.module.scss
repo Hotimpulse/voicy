@@ -1,31 +1,29 @@
-@use '../../../app/variables' as *;
-
 .rail {
   min-height: 0;
   padding: 12px;
-  border: 1px solid $border-default;
+  border: 1px solid var(--voicy-border-default);
   border-radius: 14px;
-  background: $surface-panel;
+  background: var(--voicy-surface-panel);
 }
 .newProject {
   width: 100%;
-  min-height: $button-height;
+  min-height: var(--voicy-button-height);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: $button-gap;
+  gap: var(--voicy-button-gap);
   border: 0;
-  border-radius: $button-radius;
-  padding: 0 $button-padding-inline;
-  color: $button-primary-foreground;
-  background: $button-primary-background;
-  font-size: $button-font-size;
-  font-weight: $button-font-weight;
+  border-radius: var(--voicy-button-radius);
+  padding: 0 var(--voicy-button-padding-inline);
+  color: var(--voicy-button-primary-foreground);
+  background: var(--voicy-button-primary-background);
+  font-size: var(--voicy-button-font-size);
+  font-weight: var(--voicy-button-font-weight);
   cursor: pointer;
 }
 .caption {
   margin: 18px 4px 10px;
-  color: $text-muted;
+  color: var(--voicy-text-muted);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -40,98 +38,52 @@
 }
 .project {
   position: relative;
-  display: grid;
-  gap: 5px;
-  padding: 7px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: $text-primary;
-  text-align: left;
-  background: $surface-inset;
-  cursor: pointer;
-}
-.project:hover,
-.active {
-  border-color: $accent-border-muted;
-  background: $accent-surface;
-}
-.preview {
-  min-height: 76px;
-  display: grid;
-  align-items: end;
-  padding: 8px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #ff6d59, #321d5b 57%, #16294f);
-}
-.preview[data-swatch='1'] {
-  background: linear-gradient(135deg, #159487, #17265f 60%, #c55480);
-}
-.preview[data-swatch='2'] {
-  background: linear-gradient(135deg, #d0a243, #48234b 60%, #161c3f);
-}
-.preview[data-swatch='3'] {
-  background: linear-gradient(135deg, #b13e78, #21395e 60%, #0c162e);
-}
-.preview strong {
-  max-width: 120px;
-  color: white;
-  font-size: 16px;
-  font-weight: 950;
-  line-height: 0.88;
-  text-shadow: 2px 2px 0 #111827;
-}
-.projectName {
-  max-width: 158px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 750;
-}
-.meta {
-  color: $text-muted;
-  font-size: 11px;
-}
-.delete {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: grid;
-  place-items: center;
-  width: $button-height-compact;
-  min-width: $button-height-compact;
-  height: $button-height-compact;
-  border-radius: $button-radius;
-  color: $text-danger;
-  background: $surface-danger;
-}
-
-.project {
   display: flex;
   min-width: 0;
   width: 100%;
   align-items: center;
-  height: 40px;
-  gap: 8px;
-  padding: 0 48px 0 10px;
+  height: var(--voicy-button-height);
+  padding: 0 calc(var(--voicy-button-height) + var(--voicy-button-gap)) 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--voicy-text-primary);
+  text-align: left;
+  background: var(--voicy-surface-inset);
+  cursor: pointer;
+}
+.project:hover,
+.active {
+  border-color: var(--voicy-accent-border-muted);
+  background: var(--voicy-accent-surface);
+}
+.projectName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: inherit;
 }
 .preview,
 .meta {
   display: none;
 }
-.projectName {
-  min-width: 0;
-  flex: 1;
-  max-width: none;
-  font-weight: 550;
-}
 .delete {
+  position: absolute;
   right: 0;
-  bottom: 0;
-  width: 40px;
-  height: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--voicy-button-height);
+  min-width: var(--voicy-button-height);
+  height: var(--voicy-button-height);
+  border-radius: var(--voicy-button-radius);
+  color: var(--voicy-text-danger);
   background: transparent;
+  &:hover {
+    background: var(--voicy-surface-danger);
+  }
 }
 @container workspace (max-width: 700px) {
   .projectList {

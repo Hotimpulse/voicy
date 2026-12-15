@@ -1,0 +1,102 @@
+{
+  "models": [
+    {
+      "size": 20970379616,
+      "repository": "Comfy-Org/MiniMax-H3",
+      "destination": "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "title": "MiniMax H3 Ref2VA INT8",
+      "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+      "hash": "9255f52b6677845ad238f20dfaafa94727053694127ab7f255c048f0f9365779",
+      "name": "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "key": "video"
+    },
+    {
+      "size": 2811065184,
+      "repository": "Comfy-Org/MiniMax-H3",
+      "destination": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "title": "H3 video VAE INT8",
+      "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+      "hash": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+      "name": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "key": "videoVae"
+    },
+    {
+      "size": 605254808,
+      "repository": "Comfy-Org/MiniMax-H3",
+      "destination": "vae/minimax_h3_audio_vae_fp32.safetensors",
+      "title": "H3 audio VAE",
+      "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+      "hash": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+      "name": "vae/minimax_h3_audio_vae_fp32.safetensors",
+      "key": "audioVae"
+    },
+    {
+      "size": 14952506624,
+      "repository": "Merserk/MiniMax-H3-INT4-ConvRot",
+      "destination": "text_encoders/qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+      "title": "H3 text encoder INT4",
+      "revision": "3c167bc916cab6cf3b85b9e3769952757ebb2e5d",
+      "hash": "4389571ab5db4180bcae33d13d07855319530f60a85ab0f1061379401a8ef66c",
+      "name": "qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+      "key": "encoder"
+    },
+    {
+      "size": 366647000,
+      "repository": "Kijai/MiniMax-H3-experimental",
+      "destination": "loras/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors",
+      "title": "H3 DMAD acceleration",
+      "revision": "43680538b2fc75274b1852b41b1e9cc7956b5dfb",
+      "hash": "ddfdd94f4c9a0f32bf3649bb8e98ca20db572e4db6bcd9cca546a5b33ea32d11",
+      "name": "loras/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors",
+      "key": "lora"
+    },
+    {
+      "size": 1745546848,
+      "repository": "Comfy-Org/sam3.1",
+      "destination": "checkpoints/sam3.1_multiplex_fp16.safetensors",
+      "title": "SAM 3.1 person tracker",
+      "revision": "7bb8374780a725b4353ed31f3a9395c9742b5621",
+      "hash": "9ba99c92703c2e8b4f47de2d34a539bb8e18923049e238b780d70dbe6368eb03",
+      "name": "checkpoints/sam3.1_multiplex_fp16.safetensors",
+      "key": "tracker"
+    },
+    {
+      "size": 9350798360,
+      "repository": "Comfy-Org/Qwen3-VL",
+      "destination": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "title": "Qwen3-VL visual describer INT8",
+      "revision": "02f0d3eefb59528799653d16735818801177ef1f",
+      "hash": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+      "name": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "key": "describer"
+    }
+  ],
+  "workflowRevision": "7fe118bb5a61fcfac0148e1bfea3dd29884dbf26",
+  "packs": [
+    {
+      "repository": "https://github.com/Adudeguyman/ComfyUI-Fantastic-MiniMaxH3-PromptBuilder.git",
+      "revision": "22e719fe89336c628383363182a4da3cb58d4f9b",
+      "name": "ComfyUI-Fantastic-MiniMaxH3-PromptBuilder"
+    },
+    {
+      "repository": "https://github.com/D3voz/comfyui-h3-oneclick-swap.git",
+      "revision": "e44a56e92920000e675d14be484aea0d7498d63e",
+      "name": "comfyui-h3-oneclick-swap"
+    },
+    {
+      "repository": "https://github.com/kijai/ComfyUI-KJNodes.git",
+      "revision": "e44b59eac99910372ccc14d55f8ac377a254c5c7",
+      "name": "ComfyUI-KJNodes"
+    },
+    {
+      "repository": "https://github.com/ethanfel/ComfyUI-MiniMaxH3-Context-Loop.git",
+      "revision": "43afeffcc570beb5f7382593e79e4b211c7e02f6",
+      "name": "ComfyUI-MiniMaxH3-Context-Loop"
+    },
+    {
+      "repository": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
+      "revision": "775ae691ecbab6a6d09a2c186f95d130cf8a10d3",
+      "name": "ComfyUI-VideoHelperSuite"
+    }
+  ]
+}

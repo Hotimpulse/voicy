@@ -155,7 +155,17 @@ def complete(version, required=None):
 
 def discover(definition, context):
     mode, repo = definition["cache"], definition["repository"]
-    if mode == "facefusion":
+    if mode == "character":
+        directory = Path(context.get('characterRoot', r'G:\COMFY_MODELS\models\ComfyUI'))
+        manifest = read_json(directory / 'voicy-character-replacement.json', {})
+        records = [row for row in manifest.get('models', {}).values() if row.get('repository') == repo]
+        if not records or len({row.get('revision') for row in records}) != 1:
+            return None
+        files = [{'name': row['destination'], 'size': row['size'], 'hash': row['hash'],
+                  'mtimeNs': row['mtimeNs']} for row in records]
+        candidate = {'path': str(directory), 'revision': records[0]['revision'], 'files': files, 'managed': False}
+        return candidate if complete(candidate) else None
+    elif mode == "facefusion":
         directory = Path(context["faceRoot"]) / "facefusion" / "3.9.2" / ".assets" / "models"
     elif mode == "mmaudio":
         directory = Path(context["soundRoot"]) / "mmaudio"

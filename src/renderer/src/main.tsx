@@ -11,7 +11,7 @@ import { DownloaderPage } from './pages/downloader/DownloaderPage';
 import { ModelsPage } from './pages/models/ModelsPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { OverlayWidget } from './widgets/overlay/OverlayWidget';
-import './app/button-tokens.scss';
+import './app/tokens.css';
 import './app/styles.css';
 import './app/layout.css';
 import { AppSidebar } from './widgets/app/AppSidebar';

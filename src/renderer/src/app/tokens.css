@@ -1,0 +1,64 @@
+:root {
+  --voicy-surface-page: #0f1117;
+  --voicy-surface-panel: #151923;
+  --voicy-surface-inset: #0f1219;
+  --voicy-surface-sidebar: #101319;
+  --voicy-surface-preview: #090c12;
+  --voicy-surface-raised: #262d3b;
+  --voicy-surface-track: #252b36;
+  --voicy-text-heading: #f6f8fb;
+  --voicy-text-primary: #eef1f7;
+  --voicy-text-label: #dce4f2;
+  --voicy-text-secondary: #bac4d6;
+  --voicy-text-muted: #9ba7bd;
+  --voicy-icon-muted: #52627b;
+  --voicy-accent: #7ee787;
+  --voicy-accent-ink: #07130c;
+  --voicy-accent-text: #a0efac;
+  --voicy-accent-panel: #192b22;
+  --voicy-warning: #f2cc60;
+  --voicy-warning-panel: #3c3320;
+  --voicy-text-danger: #ffb4b4;
+  --voicy-danger: #ff8c8c;
+  --voicy-surface-danger: #342327;
+  --voicy-canvas-white: #fff;
+  --voicy-canvas-ink: #0b1020;
+  --voicy-border-default: rgb(255 255 255 / 11%);
+  --voicy-border-control: rgb(255 255 255 / 15%);
+  --voicy-border-divider: rgb(255 255 255 / 8%);
+  --voicy-surface-hover: rgb(255 255 255 / 6%);
+  --voicy-surface-subtle: rgb(255 255 255 / 3%);
+  --voicy-overlay: rgb(6 8 12 / 72%);
+  --voicy-shadow: rgb(0 0 0 / 32%);
+  --voicy-shadow-strong: rgb(0 0 0 / 45%);
+  --voicy-canvas-stage: linear-gradient(125deg, #13254b 0%, #3d1c54 57%, #ed6b56 100%);
+  --voicy-canvas-landscape:
+    radial-gradient(circle at 80% 37%, rgba(255, 219, 125, 0.8), transparent 19%),
+    linear-gradient(174deg, transparent 58%, rgba(4, 10, 24, 0.87) 59%),
+    linear-gradient(130deg, #153363, #55275b 58%, #dc6551);
+  --voicy-accent-border: color-mix(in srgb, var(--voicy-accent) 62%, transparent);
+  --voicy-accent-border-muted: color-mix(in srgb, var(--voicy-accent) 32%, transparent);
+  --voicy-accent-surface: color-mix(in srgb, var(--voicy-accent) 9%, transparent);
+  --voicy-accent-selection: color-mix(in srgb, var(--voicy-accent) 20%, transparent);
+  --voicy-warning-surface: color-mix(in srgb, var(--voicy-warning) 10%, transparent);
+  --voicy-warning-border: color-mix(in srgb, var(--voicy-warning) 55%, transparent);
+  --voicy-danger-border: color-mix(in srgb, var(--voicy-danger) 35%, transparent);
+  --voicy-danger-surface: color-mix(in srgb, var(--voicy-danger) 9%, transparent);
+  --voicy-scroll-thumb: rgb(155 167 189 / 32%);
+
+  --voicy-button-disabled-opacity: 0.56;
+  --voicy-button-height: 40px;
+  --voicy-button-icon-size: 16px;
+  --voicy-overlay-button-size: 52px;
+  --voicy-button-radius: 8px;
+  --voicy-button-gap: 8px;
+  --voicy-button-padding-inline: 14px;
+  --voicy-button-padding-inline-compact: 11px;
+  --voicy-button-font-size: 12px;
+  --voicy-button-font-weight: 600;
+  --voicy-button-primary-foreground: var(--voicy-accent-ink);
+  --voicy-button-primary-background: var(--voicy-accent);
+  --voicy-button-secondary-foreground: var(--voicy-text-primary);
+  --voicy-button-secondary-background: var(--voicy-surface-raised);
+  --voicy-button-focus-ring: var(--voicy-accent-border);
+}

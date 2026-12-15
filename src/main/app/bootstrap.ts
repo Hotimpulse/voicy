@@ -31,6 +31,8 @@ import { getVoicyIconPath } from '../windows/appIcon';
 import { FaceSwapService } from '../faceSwap/faceSwapService';
 import { registerFaceSwapIpc } from '../faceSwap/registerFaceSwapIpc';
 import { ModelRepositoryService } from '../models/modelRepositoryService';
+import { CharacterReplacementService } from '../characterReplacement/characterReplacementService';
+import { registerCharacterReplacementIpc } from '../characterReplacement/registerCharacterReplacementIpc';
 import { registerModelRepositoryIpc } from '../models/registerModelRepositoryIpc';
 import type { JobSnapshot } from '../../shared/types';
 
@@ -72,6 +74,8 @@ export async function bootstrap(): Promise<void> {
   registerDownloaderIpc(downloader, configStore, jobs);
   const soundEffects = new SoundEffectsService();
   const faceSwap = new FaceSwapService();
+  const characterReplacement = new CharacterReplacementService();
+  registerCharacterReplacementIpc(characterReplacement, configStore, jobs);
   registerSoundEffectsIpc(soundEffects, configStore, jobs);
   registerFaceSwapIpc(faceSwap, configStore, jobs);
   const thumbnails = new ThumbnailSessionStore();
@@ -81,6 +85,7 @@ export async function bootstrap(): Promise<void> {
       config: () => configStore.get(),
       soundRoot: async () => (await soundEffects.getSettings()).root,
       faceRoot: async () => (await faceSwap.getSettings()).root,
+      characterRoot: async () => (await characterReplacement.getSettings()).modelDirectory,
       token: () => thumbnails.getHuggingFaceToken(),
     }),
     jobs
@@ -131,6 +136,7 @@ export async function bootstrap(): Promise<void> {
         job.feature === 'downloader' ||
         job.feature === 'sound-effects' ||
         job.feature === 'face-swap' ||
+        job.feature === 'character-replacement' ||
         job.feature === 'model-repositories'
       )
         jobs.cancel(job.id);
@@ -214,6 +220,10 @@ function createTray(windows: WindowManager, dictation: DictationController): voi
         label: 'Video',
         submenu: [
           { label: 'Face swap', click: () => windows.createSettingsWindow(true, 'video/face-swap') },
+          {
+            label: 'Character replacement',
+            click: () => windows.createSettingsWindow(true, 'video/character-replacement'),
+          },
           { label: 'Rough cut', click: () => windows.createRoughCutWindow() },
           { label: 'Subtitles', click: () => windows.createVideoSubtitlesWindow() },
         ],

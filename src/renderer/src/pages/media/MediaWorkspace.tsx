@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getMediaTool, mediaTools, type MediaDomain } from '../../shared/model/navigation';
 import { FaceSwapPage } from '../face-swap/FaceSwapPage';
+import { CharacterReplacementPage } from '../character-replacement/CharacterReplacementPage';
 import { VideoSubtitlesPage } from '../video-subtitles/VideoSubtitlesPage';
 import { RoughCutPage } from '../rough-cut/RoughCutPage';
 import { MusicLoopPage } from '../music-loop/MusicLoopPage';
@@ -10,6 +11,7 @@ import styles from './MediaWorkspace.module.scss';
 
 const pages = {
   'face-swap': FaceSwapPage,
+  'character-replacement': CharacterReplacementPage,
   'video-subtitles': VideoSubtitlesPage,
   'rough-cut': RoughCutPage,
   'music-loop': MusicLoopPage,

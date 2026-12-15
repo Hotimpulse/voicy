@@ -285,30 +285,35 @@ function GroupTransformControls({
       aria-label="Selected layer transform controls"
     >
       <button
+        data-control="handle"
         className={`${styles.scaleHandle} ${styles.topLeft}`}
         type="button"
         aria-label="Scale selection"
         onPointerDown={onScalePointerDown}
       />
       <button
+        data-control="handle"
         className={`${styles.scaleHandle} ${styles.topRight}`}
         type="button"
         aria-label="Scale selection"
         onPointerDown={onScalePointerDown}
       />
       <button
+        data-control="handle"
         className={`${styles.scaleHandle} ${styles.bottomLeft}`}
         type="button"
         aria-label="Scale selection"
         onPointerDown={onScalePointerDown}
       />
       <button
+        data-control="handle"
         className={`${styles.scaleHandle} ${styles.bottomRight}`}
         type="button"
         aria-label="Scale selection"
         onPointerDown={onScalePointerDown}
       />
       <button
+        data-control="handle"
         className={styles.rotateHandle}
         type="button"
         aria-label="Rotate selection; hold Shift to snap every 45 degrees"

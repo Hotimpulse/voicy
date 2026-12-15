@@ -1,7 +1,5 @@
-@use '../../app/variables' as v;
-
 .page {
-  color: v.$text-primary;
+  color: var(--voicy-text-primary);
 }
 .page .header {
   max-width: 1480px;
@@ -11,6 +9,7 @@
 .page .linkForm button,
 .page .downloadBar > button {
   width: auto;
+  margin: 0;
   flex-shrink: 0;
 }
 .page .downloadBar > button {
@@ -18,14 +17,14 @@
 }
 .page .historyHeader > input {
   width: 240px;
-  min-height: 34px;
+  min-height: var(--voicy-button-height);
 }
 .header {
   margin-bottom: 22px;
   align-items: center;
   p {
     margin: 10px 0 0;
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
     font-size: 14px;
   }
 }
@@ -48,9 +47,9 @@
   align-items: center;
   gap: 9px;
   margin-bottom: 16px;
-  color: v.$text-heading;
+  color: var(--voicy-text-heading);
   > svg {
-    color: v.$accent;
+    color: var(--voicy-accent);
     flex-shrink: 0;
   }
   h2 {
@@ -60,13 +59,14 @@
   }
   > span {
     margin-left: auto;
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
     font-size: 11px;
     text-align: right;
   }
 }
 .linkForm {
   display: flex;
+  align-items: center;
   gap: 8px;
   input {
     flex: 1;
@@ -87,9 +87,9 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid v.$border-divider;
-  border-radius: 7px;
-  background: #0b0e14;
+  border: 1px solid var(--voicy-border-divider);
+  border-radius: var(--voicy-button-radius);
+  background: var(--voicy-surface-preview);
   video {
     width: 100%;
     height: 100%;
@@ -105,7 +105,7 @@
   padding: 28px;
   text-align: center;
   > svg {
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
     opacity: 0.6;
   }
   strong {
@@ -114,7 +114,7 @@
   }
   span {
     font-size: 12px;
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
   }
 }
 .metadata {
@@ -130,7 +130,7 @@
   }
   span {
     font-size: 12px;
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
   }
 }
 .rangeHeader {
@@ -138,19 +138,19 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 14px;
-  border-top: 1px solid v.$border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
   label {
     display: flex;
     align-items: center;
     margin: 0;
-    color: v.$text-secondary;
+    color: var(--voicy-text-secondary);
   }
   input {
-    accent-color: v.$accent;
+    accent-color: var(--voicy-accent);
   }
   > span {
     font-size: 12px;
-    color: v.$accent;
+    color: var(--voicy-accent);
   }
 }
 .rangeSliders {
@@ -165,12 +165,12 @@
     min-height: 22px;
     padding: 0;
     border: 0;
-    accent-color: v.$accent;
+    accent-color: var(--voicy-accent);
     cursor: pointer;
     box-shadow: none;
   }
   label:last-child input {
-    accent-color: v.$warning;
+    accent-color: var(--voicy-warning);
   }
 }
 .rangeFields {
@@ -186,7 +186,7 @@
   }
 }
 .validation {
-  color: v.$text-danger;
+  color: var(--voicy-text-danger);
   font-size: 12px;
   margin-bottom: 0;
 }
@@ -199,8 +199,8 @@
   min-width: 0;
   margin: 0;
   padding: 14px;
-  border: 1px solid v.$border-default;
-  border-radius: 7px;
+  border: 1px solid var(--voicy-border-default);
+  border-radius: var(--voicy-button-radius);
   legend {
     display: flex;
     align-items: center;
@@ -210,7 +210,7 @@
     font-weight: 650;
   }
   legend span {
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
     margin-left: 4px;
     font-size: 10px;
     font-weight: 500;
@@ -229,7 +229,7 @@
   align-items: center;
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid v.$border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
   gap: 14px;
   > div {
     display: grid;
@@ -240,17 +240,17 @@
   }
   span {
     font-size: 12px;
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
   }
 }
 .muted {
   margin: 0;
-  color: v.$text-secondary;
+  color: var(--voicy-text-secondary);
   font-size: 12px;
   line-height: 1.6;
 }
 .hint {
-  color: v.$text-muted;
+  color: var(--voicy-text-muted);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -275,7 +275,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 11px;
-    color: v.$text-secondary;
+    color: var(--voicy-text-secondary);
   }
   button {
     flex-shrink: 0;
@@ -284,11 +284,11 @@
 .engineSettings {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid v.$border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
   summary {
     cursor: pointer;
     font-size: 12px;
-    color: v.$text-secondary;
+    color: var(--voicy-text-secondary);
   }
   summary span {
     float: right;
@@ -305,9 +305,9 @@
   gap: 8px;
   margin-top: 12px;
   font-size: 11px;
-  color: v.$text-muted;
+  color: var(--voicy-text-muted);
   code {
-    color: v.$text-secondary;
+    color: var(--voicy-text-secondary);
   }
 }
 .engineButtons {
@@ -320,10 +320,10 @@
   }
 }
 .ready {
-  color: v.$accent;
+  color: var(--voicy-accent);
 }
 .needsSetup {
-  color: v.$warning;
+  color: var(--voicy-warning);
 }
 .notice {
   display: flex;
@@ -332,10 +332,10 @@
   max-width: 1480px;
   margin: 0 auto 18px;
   padding: 12px 16px;
-  border: 1px solid v.$accent-border-muted;
-  border-radius: 7px;
-  background: v.$accent-surface;
-  color: v.$accent;
+  border: 1px solid var(--voicy-accent-border-muted);
+  border-radius: var(--voicy-button-radius);
+  background: var(--voicy-accent-surface);
+  color: var(--voicy-accent);
   font-size: 13px;
   overflow-wrap: anywhere;
   svg {
@@ -343,13 +343,13 @@
   }
 }
 .error {
-  color: v.$text-danger;
-  background: v.$surface-danger;
-  border-color: rgba(255, 180, 180, 0.2);
+  color: var(--voicy-text-danger);
+  background: var(--voicy-surface-danger);
+  border-color: var(--voicy-danger-border);
 }
 .failures {
   margin-top: 12px;
-  color: v.$text-danger;
+  color: var(--voicy-text-danger);
   font-size: 12px;
   summary {
     cursor: pointer;
@@ -371,7 +371,7 @@
   }
   span {
     font-size: 11px;
-    color: v.$text-secondary;
+    color: var(--voicy-text-secondary);
     overflow-wrap: anywhere;
   }
   progress {
@@ -379,7 +379,7 @@
     width: 100%;
     height: 5px;
     margin-top: 10px;
-    accent-color: v.$accent;
+    accent-color: var(--voicy-accent);
   }
 }
 .history {
@@ -410,17 +410,17 @@
   align-items: center;
   gap: 14px;
   padding: 12px 0;
-  border-top: 1px solid v.$border-divider;
+  border-top: 1px solid var(--voicy-border-divider);
 }
 .fileIcon {
-  width: 40px;
-  height: 40px;
+  width: var(--voicy-button-height);
+  height: var(--voicy-button-height);
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  background: v.$accent-surface;
-  color: v.$accent;
+  border-radius: var(--voicy-button-radius);
+  background: var(--voicy-accent-surface);
+  color: var(--voicy-accent);
 }
 .historyCopy {
   flex: 1;
@@ -435,7 +435,7 @@
   }
   span {
     font-size: 10px;
-    color: v.$text-muted;
+    color: var(--voicy-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -445,8 +445,8 @@
   font-size: 10px;
   white-space: nowrap;
   padding: 5px 8px;
-  color: v.$text-secondary;
-  border: 1px solid v.$border-divider;
+  color: var(--voicy-text-secondary);
+  border: 1px solid var(--voicy-border-divider);
   border-radius: 5px;
 }
 .historyDate {
@@ -454,7 +454,7 @@
   gap: 4px;
   text-align: right;
   font-size: 11px;
-  color: v.$text-muted;
+  color: var(--voicy-text-muted);
   white-space: nowrap;
   small {
     font-size: 10px;
@@ -466,7 +466,7 @@
   align-items: center;
   gap: 12px;
   padding: 32px;
-  color: v.$text-muted;
+  color: var(--voicy-text-muted);
   font-size: 12px;
 }
 .spinner {
