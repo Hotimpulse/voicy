@@ -97,6 +97,8 @@ export function ThumbnailPage(): JSX.Element {
   const client = useQueryClient();
   const [imageStudioOpen, setImageStudioOpen] = useState(false);
   const history = useRef(new Map<string, ThumbnailHistoryEntry[]>());
+  const pendingTitles = useRef(new Map<string, Promise<string[]>>());
+  const latestSave = useRef(new Map<string, ThumbnailProject>());
   const [removeBgMessage, setRemoveBgMessage] = useState<string>();
   const [installingRmbg, setInstallingRmbg] = useState(false);
   const [huggingFaceToken, setHuggingFaceToken] = useState('');
@@ -123,10 +125,18 @@ export function ThumbnailPage(): JSX.Element {
   });
   const save = useMutation({
     mutationFn: (project: ThumbnailProject) => window.voicy.saveThumbnailProject(project),
-    onSuccess: (saved) =>
+    onSuccess: (saved, submitted) => {
+      // An earlier save can finish after a newer optimistic edit.
+      if (latestSave.current.get(saved.id) !== submitted) return;
       client.setQueryData<ThumbnailProject[]>(['thumbnail-projects'], (items = []) =>
-        [saved, ...items.filter((item) => item.id !== saved.id)].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      ),
+        items
+          .map((item) => (item.id === saved.id ? saved : item))
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      );
+    },
+    onSettled: (_, __, submitted) => {
+      if (latestSave.current.get(submitted.id) === submitted) latestSave.current.delete(submitted.id);
+    },
   });
   const create = useMutation({
     mutationFn: () => window.voicy.createThumbnailProject(),
@@ -136,9 +146,15 @@ export function ThumbnailPage(): JSX.Element {
     },
   });
   const remove = useMutation({
-    mutationFn: (id: string) => window.voicy.deleteThumbnailProject(id),
+    mutationFn: (id: string) => {
+      pendingTitles.current.delete(id);
+      latestSave.current.delete(id);
+      return window.voicy.deleteThumbnailProject(id);
+    },
     onSuccess: (_, id) => {
-      const next = (projectsQuery.data ?? []).filter((project) => project.id !== id);
+      const next = (client.getQueryData<ThumbnailProject[]>(['thumbnail-projects']) ?? []).filter(
+        (project) => project.id !== id
+      );
       client.setQueryData(['thumbnail-projects'], next);
       if (activeProjectId === id) setActiveProject(next[0]?.id);
     },
@@ -163,6 +179,7 @@ export function ThumbnailPage(): JSX.Element {
     return () => window.clearInterval(timer);
   }, [installingRmbg]);
   const update = (next: ThumbnailProject): void => {
+    latestSave.current.set(next.id, next);
     client.setQueryData<ThumbnailProject[]>(['thumbnail-projects'], (items = []) =>
       items.map((item) => (item.id === next.id ? next : item))
     );
@@ -391,8 +408,19 @@ export function ThumbnailPage(): JSX.Element {
   };
   const generateTitles = async (): Promise<void> => {
     if (!project?.script.trim()) return;
-    const titles = await window.voicy.generateThumbnailTitles(project.script, project.titleProvider ?? 'local');
-    update({ ...project, titles });
+    const request = window.voicy.generateThumbnailTitles(project.script, project.titleProvider ?? 'local');
+    pendingTitles.current.set(project.id, request);
+    try {
+      const titles = await request;
+      if (pendingTitles.current.get(project.id) !== request) return;
+      const current = client
+        .getQueryData<ThumbnailProject[]>(['thumbnail-projects'])
+        ?.find((item) => item.id === project.id);
+      if (!current || current.script !== project.script || current.titleProvider !== project.titleProvider) return;
+      update({ ...current, titles });
+    } finally {
+      if (pendingTitles.current.get(project.id) === request) pendingTitles.current.delete(project.id);
+    }
   };
   const applyTitle = (title: string): void => {
     if (!project) return;

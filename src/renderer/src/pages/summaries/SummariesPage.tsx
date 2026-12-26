@@ -27,7 +27,13 @@ export function SummariesPage(): JSX.Element {
   const [selectedId, setSelectedId] = useState('');
   const [viewerTitle, setViewerTitle] = useState('');
   const [viewerText, setViewerText] = useState('');
-  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<string>();
+  const editing = draft !== undefined;
+  const [renameId, setRenameId] = useState('');
+  const [renameError, setRenameError] = useState('');
+  const [renaming, setRenaming] = useState(false);
+  const renameDialog = useRef<HTMLDialogElement>(null);
+  const renameInput = useRef<HTMLInputElement>(null);
   const [busyId, setBusyId] = useState('');
   const [message, setMessage] = useState('Ready');
   const transcriptViewport = useRef<HTMLDivElement>(null);
@@ -81,12 +87,12 @@ export function SummariesPage(): JSX.Element {
     }
   };
 
-  const viewFile = async (id: string): Promise<void> => {
+  const viewFile = async (id: string, edit = false): Promise<void> => {
     const text = await window.voicy.readRecording(id);
     setSelectedId(id);
     setViewerTitle(id);
     setViewerText(text);
-    setEditing(false);
+    setDraft(edit ? text : undefined);
   };
 
   const generateSummary = async (id: string): Promise<void> => {
@@ -98,7 +104,7 @@ export function SummariesPage(): JSX.Element {
       setSelectedId(result.file.id);
       setViewerTitle(result.file.name);
       setViewerText(result.text);
-      setEditing(false);
+      setDraft(undefined);
       setMessage('Summary saved');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Summary failed');
@@ -113,27 +119,52 @@ export function SummariesPage(): JSX.Element {
   };
 
   const saveFile = async (): Promise<void> => {
-    if (!selectedId) return;
-    const file = await window.voicy.writeRecording(selectedId, viewerText);
+    if (!selectedId || draft === undefined) return;
+    const file = await window.voicy.writeRecording(selectedId, draft);
     await refreshFiles();
     setViewerTitle(file.name);
-    setEditing(false);
+    setViewerText(draft);
+    setDraft(undefined);
     setMessage('File saved');
   };
 
-  const renameFile = async (id: string): Promise<void> => {
-    const nextName = window.prompt('Rename file', id);
-    if (!nextName || nextName.trim() === id) return;
+  const openRename = (id: string): void => {
+    const input = renameInput.current;
+    if (!input) return;
+    setRenameId(id);
+    setRenameError('');
+    input.value = id;
+    renameDialog.current?.showModal();
+    input.focus();
+    input.setSelectionRange(0, id.length - 4);
+  };
+
+  const renameFile = async (): Promise<void> => {
+    const nextName = renameInput.current?.value.trim();
+    if (!nextName || renaming) return;
+    setRenaming(true);
     try {
-      const file = await window.voicy.renameRecording(id, nextName);
-      await refreshFiles();
-      if (selectedId === id) {
+      const file = await window.voicy.renameRecording(renameId, nextName);
+      if (selectedId === renameId) {
         setSelectedId(file.id);
         setViewerTitle(file.name);
+      } else if (
+        file.summaryId &&
+        !isSummaryFile(renameId) &&
+        selectedId === renameId.replace(/\.txt$/i, '_summary.txt')
+      ) {
+        setSelectedId(file.summaryId);
+        setViewerTitle(file.summaryId);
       }
+      renameDialog.current?.close();
+      await refreshFiles();
       setMessage('File renamed');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Rename failed');
+      const reason = error instanceof Error ? error.message : 'Rename failed';
+      if (renameDialog.current?.open) setRenameError(reason);
+      else setMessage(reason);
+    } finally {
+      setRenaming(false);
     }
   };
 
@@ -146,7 +177,7 @@ export function SummariesPage(): JSX.Element {
       setSelectedId('');
       setViewerTitle('');
       setViewerText('');
-      setEditing(false);
+      setDraft(undefined);
     }
     setMessage('File deleted');
   };
@@ -172,6 +203,43 @@ export function SummariesPage(): JSX.Element {
         </div>
       </header>
 
+      <dialog
+        className="panel rename-dialog"
+        ref={renameDialog}
+        aria-labelledby="rename-title"
+        onCancel={(event) => {
+          if (renaming) event.preventDefault();
+        }}
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void renameFile();
+          }}
+        >
+          <h2 id="rename-title" className="panel-title">
+            Rename file
+          </h2>
+          <label>
+            New file name
+            <input ref={renameInput} aria-label="New file name" required pattern=".*\S.*" disabled={renaming} />
+          </label>
+          {renameError && <p role="alert">{renameError}</p>}
+          <div className="rename-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={renaming}
+              onClick={() => renameDialog.current?.close()}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="primary-button" disabled={renaming}>
+              Rename
+            </button>
+          </div>
+        </form>
+      </dialog>
       <section className="summary-layout">
         <div className="summary-main">
           <section className="panel">
@@ -275,7 +343,7 @@ export function SummariesPage(): JSX.Element {
                           <button
                             className="icon-button"
                             type="button"
-                            onClick={() => void viewFile(recording.id).then(() => setEditing(true))}
+                            onClick={() => void viewFile(recording.id, true)}
                             title="Edit file"
                           >
                             <Edit3 size={17} />
@@ -299,7 +367,7 @@ export function SummariesPage(): JSX.Element {
                           <button
                             className="icon-button"
                             type="button"
-                            onClick={() => void renameFile(recording.id)}
+                            onClick={() => openRename(recording.id)}
                             title="Rename file"
                           >
                             <FileText size={17} />
@@ -347,8 +415,8 @@ export function SummariesPage(): JSX.Element {
             <button
               className="secondary-button compact-button"
               type="button"
-              onClick={() => setEditing(true)}
-              disabled={!selectedId}
+              onClick={() => setDraft(viewerText)}
+              disabled={!selectedId || editing}
             >
               <Edit3 size={17} />
               <span>Edit</span>
@@ -365,7 +433,7 @@ export function SummariesPage(): JSX.Element {
             <button
               className="secondary-button compact-button"
               type="button"
-              onClick={() => setEditing(false)}
+              onClick={() => setDraft(undefined)}
               disabled={!editing}
             >
               <X size={17} />
@@ -373,11 +441,7 @@ export function SummariesPage(): JSX.Element {
             </button>
           </div>
           {editing ? (
-            <textarea
-              className="summary-editor"
-              value={viewerText}
-              onChange={(event) => setViewerText(event.target.value)}
-            />
+            <textarea className="summary-editor" value={draft} onChange={(event) => setDraft(event.target.value)} />
           ) : (
             <pre>{viewerText || 'Select a transcript or generate a summary.'}</pre>
           )}

@@ -5,6 +5,7 @@ import type { ConfigStore } from '../config/configStore';
 import { getVoicyIconPath } from './appIcon';
 import type {
   ChatTtsStatus,
+  DictationControls,
   DictationState,
   DownloadProgress,
   JobSnapshot,
@@ -152,6 +153,11 @@ export class WindowManager {
 
   async createDownloaderWindow(): Promise<BrowserWindow> {
     return this.createSettingsWindow(true, 'downloader');
+  }
+
+  sendDictationControls(controls: DictationControls): void {
+    this.overlayWindow?.webContents.send('dictation:controls', controls);
+    this.settingsWindow?.webContents.send('dictation:controls', controls);
   }
 
   sendState(state: DictationState): void {

@@ -845,6 +845,20 @@ label + .compact-button {
   background: var(--voicy-surface-inset);
 }
 
+.rename-dialog {
+  width: min(440px, 90vw);
+  color: var(--voicy-text-label);
+}
+
+.rename-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.rename-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .summary-layout {
   display: grid;
   grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1.05fr);

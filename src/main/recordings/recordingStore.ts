@@ -118,13 +118,16 @@ function formatStamp(date: Date): string {
 }
 
 function isSafeTextFileId(id: string): boolean {
-  return /^[\w .-]+\.txt$/i.test(id) && !id.includes('..') && basename(id) === id;
+  return (
+    /^[^<>:"/\\|?*\p{Cc}]+\.txt$/iu.test(id) &&
+    !/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *\./i.test(id) &&
+    !id.includes('..') &&
+    basename(id) === id
+  );
 }
 
 function normalizeTextFileName(name: string): string {
-  const trimmed = basename(name.trim())
-    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '')
-    .trim();
+  const trimmed = name.trim();
   if (!trimmed) return '';
   return trimmed.toLowerCase().endsWith('.txt') ? trimmed : `${trimmed}.txt`;
 }

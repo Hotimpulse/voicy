@@ -16,6 +16,7 @@ interface DictationSession {
   config: AppConfig;
   abort: AbortController;
   claimed: boolean;
+  muted?: boolean;
 }
 
 export class DictationController {
@@ -24,6 +25,7 @@ export class DictationController {
   private readonly output = new FinalTextInserter();
   private sequence = 0;
   private session?: DictationSession;
+  private readonly unsubscribeControls: () => void;
 
   constructor(
     private readonly configStore: ConfigStore,
@@ -33,6 +35,13 @@ export class DictationController {
     private readonly recordings: RecordingStore
   ) {
     this.local = new LocalWhisperTranscriber(models, runtime);
+    this.unsubscribeControls = configStore.onDictationControls((controls) => {
+      if (controls.muted && this.session) {
+        this.session.muted = true;
+        this.stopRecording();
+      }
+      windows.sendDictationControls(controls);
+    });
   }
 
   getSnapshot(): DictationState {
@@ -144,8 +153,8 @@ export class DictationController {
 
   async pushRecordingAudio(payload: StreamingAudioPayload): Promise<void> {
     const session = this.session;
-    // Stop changes state before the recorder flushes its tail; accept it until finish claims the session.
-    if (!session || payload.sessionId !== session.id || session.claimed) return;
+    // Normal Stop flushes the tail. Mute closes input immediately for this session.
+    if (!session || payload.sessionId !== session.id || session.claimed || session.muted) return;
     try {
       await session.audio.append(payload);
     } catch (error) {
@@ -156,6 +165,7 @@ export class DictationController {
   }
 
   dispose(): void {
+    this.unsubscribeControls();
     if (this.session) this.invalidate(this.session);
   }
 

@@ -1,8 +1,8 @@
 # Voicy
 
 [Latest Windows release](https://github.com/Hotimpulse/voicy/releases/latest) ·
-[v0.3.3 release notes](docs/releases/v0.3.3.md) · [Architecture](docs/ARCHITECTURE.md) ·
-[Progress](progress/2026-12-04-local-models-and-release.md)
+[v0.3.4 release notes](docs/releases/v0.3.4.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[Progress](progress/2026-12-26-v0.3.4.md)
 
 Voicy is a Windows 11 desktop creator utility. It records from a selected microphone, transcribes with local
 whisper.cpp models, and pastes the cleaned text into the active application. It also includes local-first tools for
@@ -28,7 +28,11 @@ Useful checks before contributing:
 npm run lint
 npm test
 npm run build
+npm run test:ui
 ```
+
+The UI regression tests use the last build in a hidden Electron window with a temporary profile.
+Install FFmpeg and ffprobe on PATH to include the audio rendering tests in `npm test`.
 
 ## Build a Windows installer
 

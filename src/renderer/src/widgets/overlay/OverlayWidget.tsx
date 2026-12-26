@@ -2,16 +2,18 @@ import type { JSX } from 'react';
 import { Mic, MicOff } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AppConfig, DictationState, RecordingCommand } from '../../../../shared/types';
+import type { DictationControls, DictationState, RecordingCommand } from '../../../../shared/types';
 import { WavRecorder } from '../../shared/lib/wavRecorder';
 
 export function OverlayWidget(): JSX.Element {
   const recorder = useMemo(() => new WavRecorder(), []);
-  const config = useRef<AppConfig | null>(null);
   const dragged = useRef(false);
   const endDrag = useRef<(() => void) | null>(null);
   const [state, setState] = useState<DictationState>({ status: 'idle' });
-  const [muted, setMuted] = useState(false);
+  const [{ muted, activationMode }, setControls] = useState<DictationControls>({
+    muted: false,
+    activationMode: 'toggle',
+  });
 
   useEffect(() => () => endDrag.current?.(), []);
 
@@ -21,14 +23,22 @@ export function OverlayWidget(): JSX.Element {
       receivedState = true;
       setState(next);
     });
+    let receivedControls = false;
+    const offControls = window.voicy.onDictationControls((next) => {
+      receivedControls = true;
+      setControls(next);
+    });
     window.voicy.getConfig().then((next) => {
-      config.current = next;
-      setMuted(next.audio.muted);
+      if (!receivedControls) setControls({ muted: next.audio.muted, activationMode: next.activationMode });
     });
     window.voicy.getDictationState().then((next) => {
       if (!receivedState) setState(next);
     });
-    return offState;
+    return () => {
+      receivedControls = true;
+      offControls();
+      offState();
+    };
   }, []);
 
   useEffect(() => {
@@ -37,8 +47,6 @@ export function OverlayWidget(): JSX.Element {
     const handleCommand = async (command: RecordingCommand): Promise<void> => {
       if (command.action === 'start') {
         const nextConfig = await window.voicy.getConfig();
-        config.current = nextConfig;
-        setMuted(nextConfig.audio.muted);
         if (nextConfig.audio.muted) {
           await window.voicy.finishRecordingWithoutAudio(command.sessionId);
           return;
@@ -78,19 +86,12 @@ export function OverlayWidget(): JSX.Element {
     else if (!muted) void window.voicy.startDictation();
   };
 
-  const showMenu = async (): Promise<void> => {
-    await window.voicy.showAppMenu();
-    const nextConfig = await window.voicy.getConfig();
-    config.current = nextConfig;
-    setMuted(nextConfig.audio.muted);
-  };
-
   const holdStart = (): void => {
-    if (!muted && config.current?.activationMode === 'pushToTalk') void window.voicy.startDictation();
+    if (!muted && activationMode === 'pushToTalk') void window.voicy.startDictation();
   };
 
   const holdStop = (): void => {
-    if (config.current?.activationMode === 'pushToTalk') void window.voicy.stopDictation();
+    if (activationMode === 'pushToTalk') void window.voicy.stopDictation();
   };
 
   const beginDrag = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -136,7 +137,7 @@ export function OverlayWidget(): JSX.Element {
       onPointerDown={beginDrag}
       onContextMenu={(event) => {
         event.preventDefault();
-        void showMenu();
+        void window.voicy.showAppMenu();
       }}
     >
       <button
@@ -156,7 +157,7 @@ export function OverlayWidget(): JSX.Element {
             event.stopPropagation();
             return;
           }
-          if (config.current?.activationMode !== 'pushToTalk') toggleRecording();
+          if (activationMode !== 'pushToTalk') toggleRecording();
         }}
         onMouseDown={(event) => {
           if (event.button === 0) holdStart();

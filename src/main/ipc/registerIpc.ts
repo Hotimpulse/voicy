@@ -502,17 +502,14 @@ export function registerIpc({
     'app:show-context-menu',
     () =>
       new Promise<void>((resolve, reject) => {
-        let updateAudio = Promise.resolve();
+        let updateAudio: Promise<unknown> = Promise.resolve();
         Menu.buildFromTemplate([
           {
             label: 'Mute microphone',
             type: 'checkbox',
             checked: configStore.get().audio.muted,
             click: (item) => {
-              const muted = item.checked;
-              updateAudio = configStore.patch({ key: 'audio', value: { muted } }).then(() => {
-                if (muted) dictation.stopRecording();
-              });
+              updateAudio = configStore.patch({ key: 'audio', value: { muted: item.checked } });
               // Keep the pending operation handled until the menu-close callback awaits it.
               void updateAudio.catch(() => undefined);
             },
@@ -549,7 +546,7 @@ export function registerIpc({
           { label: 'Quit', click: () => app.quit() },
         ]).popup({
           callback: () => {
-            void updateAudio.then(resolve, reject);
+            void updateAudio.then(() => resolve(), reject);
           },
         });
       })

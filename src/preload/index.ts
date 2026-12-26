@@ -18,6 +18,7 @@ import type {
   AppConfigPatch,
   ChatTtsCredentialsStatus,
   ChatTtsStatus,
+  DictationControls,
   DictationState,
   DownloadProgress,
   LmStudioModel,
@@ -240,6 +241,13 @@ const api = {
   moveOverlayBy: (deltaX: number, deltaY: number) =>
     ipcRenderer.invoke('overlay:move-by', deltaX, deltaY) as Promise<void>,
   showAppMenu: () => ipcRenderer.invoke('app:show-context-menu') as Promise<void>,
+  onDictationControls: (listener: (controls: DictationControls) => void) => {
+    const wrapped = (_: Electron.IpcRendererEvent, controls: DictationControls) => listener(controls);
+    ipcRenderer.on('dictation:controls', wrapped);
+    return () => {
+      ipcRenderer.removeListener('dictation:controls', wrapped);
+    };
+  },
   onDictationState: (listener: (state: DictationState) => void) => {
     const wrapped = (_: Electron.IpcRendererEvent, state: DictationState) => listener(state);
     ipcRenderer.on('dictation:state', wrapped);

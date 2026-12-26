@@ -5,7 +5,7 @@ import { mkdir, open, readFile, rename, unlink, writeFile } from 'node:fs/promis
 import { dirname, join } from 'node:path';
 import { isSupportedAccelerator } from '../../shared/accelerators';
 import { defaultConfig } from '../../shared/defaultConfig';
-import type { AppConfig, AppConfigPatch } from '../../shared/types';
+import type { AppConfig, AppConfigPatch, DictationControls } from '../../shared/types';
 
 const LEGACY_DEFAULT_HOTKEY = 'CommandOrControl+Alt+D';
 
@@ -54,13 +54,23 @@ export class ConfigStore extends EventEmitter {
   }
 
   async patch(patch: AppConfigPatch): Promise<AppConfig> {
-    const next = applyPatch(this.config, patch);
+    const previous = this.config;
+    const next = applyPatch(previous, patch);
     validateConfig(next);
     this.config = next;
+    // Mute must take effect before any queued disk writes, even if persistence fails.
+    if (previous.audio.muted !== next.audio.muted || previous.activationMode !== next.activationMode) {
+      this.emit('dictation-controls', { muted: next.audio.muted, activationMode: next.activationMode });
+    }
     await this.persist();
     const snapshot = this.get();
     this.emit('change', snapshot);
     return snapshot;
+  }
+
+  onDictationControls(listener: (controls: DictationControls) => void): () => void {
+    this.on('dictation-controls', listener);
+    return () => this.off('dictation-controls', listener);
   }
 
   onDidChange(listener: (config: AppConfig) => void): void {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.4 — 2026-12-26
+
+- Muting stops active dictation immediately. The floating microphone follows changes made in Settings.
+- Generating thumbnail titles preserves newer edits and ignores superseded requests.
+- Subtitle export transcribes every audio chunk from its beginning and uses FFmpeg's recorded split times.
+- The transcript library supports Unicode filenames, opens a rename dialog and discards cancelled edits.
+- Music Loop can extend short clips without exceeding the Windows command length limit.
+
+See [v0.3.4 release notes](docs/releases/v0.3.4.md).
+
 ## 0.3.3 — 2026-12-15
 
 - Standardized action buttons, icons, colors and focus states across workspaces. Aligned file pickers and fixed stretched thumbnail editing handles.

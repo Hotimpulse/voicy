@@ -1,6 +1,6 @@
 # Voicy architecture
 
-Current implementation includes local v0.3.3 character replacement on top of published v0.3.2, updated 2026-12-04. The [July architecture review](ARCHITECTURE_REVIEW_2026-07-18.md)
+Updated for v0.3.4. The [July architecture review](ARCHITECTURE_REVIEW_2026-07-18.md)
 records historical findings; its proposed work is not a description of every current module.
 
 ## Process and ownership model
@@ -66,6 +66,9 @@ the main process acknowledges durable writes into bounded WAV segments. Stop flu
 Whisper processes every saved segment, the main process assembles the complete transcript, saves history and performs one
 clipboard/final-paste attempt. Session IDs reject late callbacks and duplicate finalization. Cancellation or failures retain
 the audio location for recovery. Legacy streaming modules/settings remain in the codebase but do not bypass the final pass.
+
+Mute closes the active session to new audio immediately, before configuration persistence. Normal Stop still accepts
+the recorder's final buffered samples. Changes to mute and activation mode reach both windows through `dictation:controls`.
 
 ## Model versions and activation
 

@@ -17,6 +17,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppConfig,
+  DictationControls,
   DictationState,
   DownloadProgress,
   ModelStatus,
@@ -66,9 +67,18 @@ export function SettingsPage(): JSX.Element {
 
   useEffect(() => {
     if (!window.voicy) return undefined;
+    let controls: DictationControls | undefined;
+    const withControls = (config: AppConfig): AppConfig =>
+      controls
+        ? { ...config, activationMode: controls.activationMode, audio: { ...config.audio, muted: controls.muted } }
+        : config;
+    const offControls = window.voicy.onDictationControls((next) => {
+      controls = next;
+      setConfig((current) => current && withControls(current));
+    });
     void Promise.all([window.voicy.getConfig(), window.voicy.listModels(), window.voicy.listRecordings()]).then(
       ([nextConfig, nextModels, nextRecordings]) => {
-        setConfig(nextConfig);
+        setConfig(withControls(nextConfig));
         setModels(nextModels);
         setRecordings(nextRecordings);
         void refreshModelStatus(nextConfig.local.modelId);
@@ -80,6 +90,7 @@ export function SettingsPage(): JSX.Element {
     const offState = window.voicy.onDictationState(setState);
     const offProgress = window.voicy.onDownloadProgress(setProgress);
     return () => {
+      offControls();
       offState();
       offProgress();
     };

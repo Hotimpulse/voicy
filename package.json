@@ -1,6 +1,6 @@
 {
   "name": "voicy",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Local-first Windows dictation and media creator tools.",
   "author": "Voicy",
   "private": true,
@@ -15,6 +15,7 @@
     "format": "prettier --write --ignore-unknown .",
     "lint": "prettier --check --ignore-unknown .",
     "test": "vitest run",
+    "test:ui": "node scripts/verify-regressions-ui.cjs",
     "verify:release": "node scripts/verify-release.cjs",
     "build": "tsc --noEmit && electron-vite build && node --check out/main/index.js && node --check out/preload/index.js",
     "dist:win": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win nsis --x64 --publish=never --config.directories.output=release-local",

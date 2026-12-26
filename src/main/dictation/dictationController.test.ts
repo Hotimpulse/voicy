@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DictationController } from './dictationController';
+import { ConfigStore } from '../config/configStore';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defaultConfig } from '../../shared/defaultConfig';
 import type { LiveTranscriptUpdate } from '../transcription/streamingDictationTranscriber';
 
 const fixture = vi.hoisted(() => ({
+  userData: '',
   writeText: vi.fn(),
   run: vi.fn(),
   transcribe: vi.fn(),
@@ -16,7 +21,7 @@ const fixture = vi.hoisted(() => ({
   liveUpdate: undefined as ((update: LiveTranscriptUpdate) => void) | undefined,
 }));
 
-vi.mock('electron', () => ({ clipboard: { writeText: fixture.writeText } }));
+vi.mock('electron', () => ({ app: { getPath: () => fixture.userData }, clipboard: { writeText: fixture.writeText } }));
 vi.mock('../jobs/processRunner', () => ({
   ProcessRunner: class {
     run = fixture.run;
@@ -54,12 +59,12 @@ vi.mock('../transcription/streamingDictationTranscriber', () => ({
   },
 }));
 
-function setup() {
+function setup(store?: ConfigStore) {
   const config = structuredClone(defaultConfig);
-  const windows = { sendState: vi.fn(), sendRecordingCommand: vi.fn() };
+  const windows = { sendState: vi.fn(), sendRecordingCommand: vi.fn(), sendDictationControls: vi.fn() };
   const recordings = { saveTranscript: vi.fn(async () => undefined) };
   const controller = new DictationController(
-    { get: () => config } as never,
+    store ?? ({ get: () => config, onDictationControls: () => () => {} } as never),
     windows as never,
     {} as never,
     {} as never,
@@ -81,6 +86,36 @@ beforeEach(() => {
 });
 
 describe('stop-to-deliver dictation through the real text output path', () => {
+  it('stops immediately on a Settings mute and ignores later samples even after unmuting', async ({
+    onTestFinished,
+  }) => {
+    fixture.userData = await mkdtemp(join(tmpdir(), 'voicy-mute-'));
+    onTestFinished(() => rm(fixture.userData, { recursive: true, force: true }));
+    const store = new ConfigStore();
+    const { controller, windows } = setup(store);
+    controller.startRecording();
+    const sessionId = controller.getSnapshot().sessionId!;
+    const audio = { sessionId, sampleRate: 16000, audio: new Float32Array([0.1]).buffer };
+    await controller.pushRecordingAudio(audio);
+    const saving = store.patch({ key: 'audio', value: { muted: true } });
+    const immediateState = controller.getSnapshot().status;
+    await saving;
+    expect(immediateState).toBe('processing');
+    expect(windows.sendRecordingCommand).toHaveBeenLastCalledWith({ action: 'stop', sessionId });
+    await controller.pushRecordingAudio(audio);
+    await store.patch({ key: 'audio', value: { muted: false } });
+    expect(windows.sendDictationControls.mock.calls).toEqual([
+      [{ muted: true, activationMode: 'toggle' }],
+      [{ muted: false, activationMode: 'toggle' }],
+    ]);
+    await controller.pushRecordingAudio(audio);
+    expect(fixture.stores[0].append).toHaveBeenCalledOnce();
+    expect(await controller.transcribeAndPaste({ sessionId })).toBe('Complete final transcript.');
+    controller.startRecording();
+    expect(controller.getSnapshot().status).toBe('recording');
+    controller.dispose();
+  });
+
   it('leaves fields and clipboard untouched during recording, then delivers the entire final text once', async () => {
     const { controller } = setup();
     controller.startRecording();

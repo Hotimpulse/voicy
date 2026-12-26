@@ -131,6 +131,11 @@ export interface AppConfig {
   };
 }
 
+export interface DictationControls {
+  muted: boolean;
+  activationMode: ActivationMode;
+}
+
 export type AppConfigSection = Exclude<keyof AppConfig, 'schemaVersion'>;
 
 export type AppConfigPatch =

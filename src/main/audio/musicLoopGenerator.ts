@@ -58,7 +58,8 @@ export class MusicLoopGenerator {
       message: copies > 1 ? `Blending ${copies} song copies` : 'Trimming source audio',
     });
 
-    await runFfmpeg(ffmpeg, buildFfmpegArgs(audioPath, outputPath, copies, filter), durationSeconds, (percent) => {
+    const args = buildFfmpegArgs(audioPath, outputPath, copies, crossfadeSeconds, filter);
+    await runFfmpeg(ffmpeg, args, durationSeconds, (percent) => {
       onProgress({ stage: 'writing', percent, message: 'Writing extended WAV' });
     });
 
@@ -74,11 +75,17 @@ export class MusicLoopGenerator {
   }
 }
 
-function buildFfmpegArgs(audioPath: string, outputPath: string, copies: number, filter: string): string[] {
+function buildFfmpegArgs(
+  audioPath: string,
+  outputPath: string,
+  copies: number,
+  crossfadeSeconds: number,
+  filter: string
+): string[] {
   const args = ['-y', '-hide_banner'];
-  for (let index = 0; index < copies; index += 1) {
-    args.push('-i', audioPath);
-  }
+  if (copies > 1 && !crossfadeSeconds) args.push('-stream_loop', '-1');
+  args.push('-i', audioPath);
+  if (crossfadeSeconds) args.push('-i', audioPath);
 
   args.push('-filter_complex', filter, '-map', '[out]', '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', outputPath);
 
@@ -100,28 +107,20 @@ function buildFilter({
   fadeOutSeconds: number;
   crossfadeSeconds: number;
 }): string {
-  const parts: string[] = [];
-  for (let index = 0; index < copies; index += 1) {
-    parts.push(
-      `[${index}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,` +
-        `atrim=0:${formatSeconds(sourceDurationSeconds)},asetpts=PTS-STARTPTS[a${index}]`
-    );
-  }
-
+  const normalize = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,asetpts=N/SR/TB';
+  const parts = [`[0:a]${normalize}[a0]`];
+  const fades: string[] = [];
   let current = 'a0';
-  if (copies > 1 && crossfadeSeconds > 0) {
-    for (let index = 1; index < copies; index += 1) {
-      const next = index === copies - 1 ? 'looped' : `x${index}`;
-      parts.push(`[${current}][a${index}]acrossfade=d=${formatSeconds(crossfadeSeconds)}:c1=tri:c2=tri[${next}]`);
-      current = next;
-    }
-  } else if (copies > 1) {
-    const streams = Array.from({ length: copies }, (_, index) => `[a${index}]`).join('');
-    parts.push(`${streams}concat=n=${copies}:v=0:a=1[looped]`);
-    current = 'looped';
+  if (crossfadeSeconds > 0) {
+    const overlap = Math.max(1, Math.round(crossfadeSeconds * 48000));
+    const period = Math.round(sourceDurationSeconds * 48000) - overlap;
+    parts.push(`[1:a]${normalize}[a1]`, `[a0][a1]acrossfade=ns=${overlap}:c1=tri:c2=tri[blend]`);
+    current = 'blend';
+    // Two copies contain the intro, one complete repeating period (including
+    // the blend), and the original outro. Only repeat the middle period.
+    if (copies > 2) fades.push(`aloop=loop=${copies - 2}:start=${period}:size=${period}`);
   }
-
-  const fades = [`atrim=0:${formatSeconds(durationSeconds)}`];
+  fades.push('asetpts=N/SR/TB', `atrim=0:${formatSeconds(durationSeconds)}`);
   if (fadeInSeconds > 0) fades.push(`afade=t=in:st=0:d=${formatSeconds(fadeInSeconds)}`);
   if (fadeOutSeconds > 0) {
     fades.push(

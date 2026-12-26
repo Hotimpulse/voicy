@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, parse } from 'node:path';
 import type { AppConfig, VideoSubtitleOptions, VideoSubtitleProgress, VideoSubtitleResult } from '../../shared/types';
 import type { ModelManager } from '../models/modelManager';
@@ -52,7 +52,6 @@ export class VideoSubtitleGenerator {
 
     const chunkMinutes = clampNumber(options.chunkMinutes, 1, 120);
     const maxSubtitleChars = clampNumber(options.maxSubtitleChars, 16, 80);
-    const chunkMs = chunkMinutes * 60_000;
     const workDir = join(this.jobsDir, `${Date.now()}-${safeBaseName(videoPath)}`);
 
     try {
@@ -60,17 +59,25 @@ export class VideoSubtitleGenerator {
       onProgress({ stage: 'extracting', percent: 4, message: 'Extracting audio chunks with ffmpeg' });
       await this.extractAudioChunks(videoPath, workDir, chunkMinutes, config, signal);
 
-      const chunks = (await readdir(workDir))
-        .filter((name) => /^chunk-\d+\.wav$/i.test(name))
-        .sort()
-        .map((name) => join(workDir, name));
+      // FFmpeg cuts on packet boundaries, which can differ from the requested interval.
+      const manifest = await readFile(join(workDir, 'chunks.csv'), 'utf8');
+      const chunks = manifest
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((row) => {
+          const [name, start] = row.split(',');
+          if (!/^chunk-\d+\.wav$/.test(name) || !start || !Number.isFinite(Number(start))) {
+            throw new Error('Invalid FFmpeg audio chunk timing.');
+          }
+          return { path: join(workDir, name), offsetMs: Math.round(Number(start) * 1000) };
+        });
 
       if (!chunks.length) {
         throw new Error('ffmpeg did not produce any audio chunks. Check that the video has an audio track.');
       }
 
       const cues: SubtitleCue[] = [];
-      for (const [index, chunkPath] of chunks.entries()) {
+      for (const [index, { path: chunkPath, offsetMs }] of chunks.entries()) {
         const chunkNumber = index + 1;
         onProgress({
           stage: 'transcribing',
@@ -81,18 +88,12 @@ export class VideoSubtitleGenerator {
         });
 
         const outputBase = chunkPath.replace(/\.wav$/i, '');
-        await this.transcribeChunk(
-          chunkPath,
-          outputBase,
-          index * chunkMs,
-          maxSubtitleChars,
-          executable,
-          model.path,
-          config,
-          signal
-        );
+        await this.transcribeChunk(chunkPath, outputBase, maxSubtitleChars, executable, model.path, config, signal);
         const chunkSrt = await readFile(`${outputBase}.srt`, 'utf-8');
-        cues.push(...parseSrt(chunkSrt));
+        // Whisper's -ot seeks inside the input. Shift output cues instead.
+        for (const cue of parseSrt(chunkSrt)) {
+          cues.push({ ...cue, startMs: cue.startMs + offsetMs, endMs: cue.endMs + offsetMs });
+        }
       }
 
       if (!cues.length) {
@@ -140,6 +141,8 @@ export class VideoSubtitleGenerator {
         'segment',
         '-segment_time',
         String(chunkMinutes * 60),
+        '-segment_list',
+        join(workDir, 'chunks.csv'),
         '-reset_timestamps',
         '1',
         join(workDir, 'chunk-%05d.wav'),
@@ -150,7 +153,6 @@ export class VideoSubtitleGenerator {
   private async transcribeChunk(
     chunkPath: string,
     outputBase: string,
-    offsetMs: number,
     maxSubtitleChars: number,
     executable: string,
     modelPath: string,
@@ -165,8 +167,6 @@ export class VideoSubtitleGenerator {
       '-osrt',
       '-of',
       outputBase,
-      '-ot',
-      String(offsetMs),
       '-t',
       String(config.local.threads || 4),
     ];
